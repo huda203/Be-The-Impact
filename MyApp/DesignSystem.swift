@@ -30,9 +30,11 @@ struct PrimaryButton: View {
                 .font(.headline)
                 .foregroundStyle(Color.appInk)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .background(Color.appAccent, in: Capsule())
+                .frame(height: 56)
+                .background(Color.appAccent,
+                            in: RoundedRectangle(cornerRadius: 14, style: .circular))
         }
+        .buttonStyle(.plain)
     }
 }
 
@@ -47,10 +49,15 @@ struct SecondaryButton: View {
                 .font(.headline)
                 .foregroundStyle(Color.appInk)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .background(Color(.systemBackground), in: Capsule())
-                .overlay(Capsule().stroke(Color.appInk, lineWidth: 1.5))
+                .frame(height: 56)
+                .background(Color(.systemBackground),
+                            in: RoundedRectangle(cornerRadius: 14, style: .circular))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .circular)
+                        .strokeBorder(Color.appInk, lineWidth: 1.5)
+                )
         }
+        .buttonStyle(.plain)
     }
 }
 
@@ -65,9 +72,11 @@ struct DarkCard<Content: View>: View {
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .foregroundStyle(Color.appBackground)
-            .background(Color.appInk, in: RoundedRectangle(cornerRadius: 18))
+            .background(Color.appInk,
+                        in: RoundedRectangle(cornerRadius: 24, style: .circular))
     }
 }
+
 
 /// White card: list rows, style options, saved distractions, badges
 struct LightCard<Content: View>: View {
