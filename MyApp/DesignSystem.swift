@@ -107,9 +107,7 @@ struct MainTabView: View {
             Tab("Badges", systemImage: "trophy") {
                 Text("Badges")          // replace with BadgesView()
             }
-            Tab("Settings", systemImage: "gearshape") {
-                Text("Settings")        // remove if the team drops Settings
-            }
+            
         }
         .tint(Color.appInk)
     }
