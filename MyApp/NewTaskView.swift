@@ -21,39 +21,10 @@ struct NewTaskView: View {
             
             Spacer()
             
-            DarkCard {
-                VStack(alignment:.leading){
-                    HStack(alignment:.top){
-                        
-                        Text("Pomodoro")
-                            .font(.title3.bold())
-                        Spacer()
-                        Button { } label: {
-                            Image(systemName: "info.circle")
-                                .font(.title2)
-                        }
-                    }
-                    
-                    Spacer()
-                    
-                    Image(systemName: "hourglass")
-                        .font(.system(size: 80))
-                        .frame(maxWidth: .infinity)
-                    
-                    Spacer()
-                    
-                    HStack(spacing: 8) {
-                        Image(systemName: "studentdesk")
-                        Text("Works best with study tasks")
-                            .font(.caption)
-                    }
-                }
-                
-                .foregroundStyle(Color.appAccent)
-                .frame(height: 247)
-            }
-            
-            .frame(width: 239)
+            TechniqueCard(title: "Pomodoro",
+                          icon: "hourglass",
+                          hintIcon: "studentdesk",
+                          hint: "Works best with study tasks")
             .frame(maxWidth: .infinity)
             
             Spacer()
@@ -63,6 +34,51 @@ struct NewTaskView: View {
                 .padding()
         
                 .background(Color.appBackground)
+    }
+}
+
+struct TechniqueCard: View {
+    let title: String
+    let icon: String
+    let hintIcon: String
+    let hint: String
+    
+    var body: some View {
+        
+        DarkCard{
+            VStack(alignment:.leading){
+                HStack(alignment:.top){
+                    
+                    Text(title)
+                        .font(.title3.bold())
+                    Spacer()
+                    Button { } label: {
+                        Image(systemName: "info.circle")
+                            .font(.title2)
+                    }
+                }
+                
+                Spacer()
+                
+                Image(systemName: icon)
+                    .font(.system(size: 80))
+                    .frame(maxWidth: .infinity)
+                
+                Spacer()
+                
+                HStack(spacing: 8) {
+                    Image(systemName: hintIcon)
+                    Text(hint)
+                        .font(.caption)
+                }
+            }
+            
+            .foregroundStyle(Color.appAccent)
+            .frame(height: 247)
+        }
+        .frame(width: 239)
+
+        
     }
 }
 
