@@ -79,17 +79,17 @@ struct TechniqueCard: View {
                 
                 Spacer()
                 
-                Image(systemName: icon)
-                    .font(.system(size: 80))
-                    .frame(maxWidth: .infinity)
-                
-                Spacer()
+               
                 
                 HStack(spacing: 8) {
                     Image(systemName: hintIcon)
                     Text(hint)
                         .font(.caption)
                 }
+            }
+            .overlay {
+                Image(systemName: icon)
+                    .font(.system(size: 80))
             }
             
             .foregroundStyle(Color.appAccent)
