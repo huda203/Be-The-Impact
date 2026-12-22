@@ -10,4 +10,5 @@ import SwiftUI
 @Observable
 class NewTaskViewModel {
     var title: String = ""
+    var selectedIndex: Int = 0
 }

@@ -21,15 +21,34 @@ struct NewTaskView: View {
             
             Spacer()
             
-            TechniqueCard(title: "Pomodoro",
-                          icon: "hourglass",
-                          hintIcon: "studentdesk",
-                          hint: "Works best with study tasks")
+            TabView (selection: $viewModel.selectedIndex) {
+                TechniqueCard(title: "Pomodoro",
+                              icon: "hourglass",
+                              hintIcon: "studentdesk",
+                              hint: "Works best with study tasks")
+                .tag(0)
+
+                TechniqueCard(title: "Break-down tasks",
+                              icon: "list.clipboard",
+                              hintIcon: "clock",
+                              hint: "Works best with daily tasks")
+                .tag(1)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(height: 300)
+            
+            HStack(spacing: 8) {
+                ForEach(0..<2) { index in
+                    Circle()
+                        .fill(index == viewModel.selectedIndex ? Color.appInk : Color.appGray)
+                        .frame(width: 8, height: 8)
+                }
+            }
             .frame(maxWidth: .infinity)
             
             Spacer()
 
-            PrimaryButton(title: "Start") { }
+            PrimaryButton(title: "Next") { }
                 }
                 .padding()
         
