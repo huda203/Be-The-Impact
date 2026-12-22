@@ -19,11 +19,43 @@ struct NewTaskView: View {
                 .padding()
                 .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
             
+            Spacer()
+            
             DarkCard {
-                Text("Pomodoro")
-                    .font(.title3.bold())
+                VStack(alignment:.leading){
+                    HStack(alignment:.top){
+                        
+                        Text("Pomodoro")
+                            .font(.title3.bold())
+                        Spacer()
+                        Button { } label: {
+                            Image(systemName: "info.circle")
+                                .font(.title2)
+                        }
+                    }
+                    
+                    Spacer()
+                    
+                    Image(systemName: "hourglass")
+                        .font(.system(size: 80))
+                        .frame(maxWidth: .infinity)
+                    
+                    Spacer()
+                    
+                    HStack(spacing: 8) {
+                        Image(systemName: "studentdesk")
+                        Text("Works best with study tasks")
+                            .font(.caption)
+                    }
+                }
+                
+                .foregroundStyle(Color.appAccent)
+                .frame(height: 247)
             }
-
+            
+            .frame(width: 239)
+            .frame(maxWidth: .infinity)
+            
             Spacer()
 
             PrimaryButton(title: "Start") { }
