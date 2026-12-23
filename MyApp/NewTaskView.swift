@@ -18,32 +18,44 @@ struct NewTaskView: View {
             TextField("Brush my teeth", text: $viewModel.title)
                 .padding()
                 .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color.appGray.opacity(0.4), lineWidth: 1)
+                )
+                .padding(.top, 56)
             
             Spacer()
             
-            TabView (selection: $viewModel.selectedIndex) {
-                TechniqueCard(title: "Pomodoro",
-                              icon: "hourglass",
-                              hintIcon: "studentdesk",
-                              hint: "Works best with study tasks",
-                steps: ["Focus for 25 minutes",
-                                     "Take a 5-minute break",
-                                     "After 4 rounds, take a longer break"],
-                             footer: "Short sprints make big tasks feel lighter.")
-                .tag(0)
+            ScrollView(.horizontal) {
+                           HStack(spacing: 16) {
+                               TechniqueCard(title: "Pomodoro",
+                                             icon: "hourglass",
+                                             hintIcon: "studentdesk",
+                                             hint: "Works best with study tasks",
+                                             steps: ["Focus for 25 minutes",
+                                                     "Take a 5-minute break",
+                                                     "After 4 rounds, take a longer break"],
+                                             footer: "Short sprints make big tasks feel lighter.")
+                                   .id(0)
 
-                TechniqueCard(title: "Break-down tasks",
-                              icon: "list.clipboard",
-                              hintIcon: "clock",
-                              hint: "Works best with daily tasks",
-                steps: ["Split your task into small steps",
-                                     "Start with the easiest one",
-                                     "Check off each step as you finish it"],
-                             footer: "Small steps make starting easier.")
-                .tag(1)
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: 300)
+                               TechniqueCard(title: "Break-down tasks",
+                                             icon: "list.clipboard",
+                                             hintIcon: "clock",
+                                             hint: "Works best with daily tasks",
+                                             steps: ["Split your task into small steps",
+                                                     "Start with the easiest one",
+                                                     "Check off each step as you finish it"],
+                                             footer: "Small steps make starting easier.")
+                                   .id(1)
+                           }
+                           .scrollTargetLayout()
+                       }
+                       .scrollTargetBehavior(.viewAligned)
+                       .scrollPosition(id: $viewModel.selectedIndex)
+                       .scrollIndicators(.hidden)
+                       .contentMargins(.horizontal, 77, for: .scrollContent)
+                       .padding(.horizontal, -16)
+                       .frame(height: 300)
             
             HStack(spacing: 8) {
                 ForEach(0..<2) { index in
