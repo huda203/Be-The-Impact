@@ -14,41 +14,66 @@ struct DailyTaskView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-        Text(viewModel.task.title)
-            .font(.title2.bold())
+            Text(viewModel.task.title)
+                .font(.body)
+                .foregroundStyle(Color.appInk.opacity(0.6))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+            
             ForEach(viewModel.doneSteps) { step in dashedRow(step.title)
             }
-  //          ForEach(viewModel.upcomingSteps) { step in
-         //       dashedRow(step.title)
-          //  }
+            
             
             if let step = viewModel.currentStep {
-                Text(step.title)
-                    .font(.title3.bold())
-                    .foregroundStyle(Color.appBackground)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(20)
-                    .background(Color.appInk)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                DarkCard {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if viewModel.doneSteps.isEmpty {
+                            Text("Start with this")
+                                .font(.caption.bold())
+                                .foregroundStyle(Color.appInk)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(Color.appAccent, in: Capsule())
+                        }
+                        
+                        Text(step.title)
+                            .font(.title3.bold())
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity, minHeight: 60)
+                    }
+                }
             }
-                 ForEach(viewModel.upcomingSteps) { step in
-                          dashedRow(step.title)
-                      }
-
+            ForEach(viewModel.upcomingSteps) { step in
+                dashedRow(step.title)
+            }
+            
             Spacer()
+            
             PrimaryButton(title: "Next") {
-                viewModel.goToNextStep()
+                withAnimation {
+                    viewModel.goToNextStep()
+                }
             }
-    }
+        }
         .padding()
+        .background(Color.appBackground)
+        .overlay {
+            if viewModel.isAllDone {
+                AllDoneView(viewModel: viewModel)
+                    .transition(.opacity)
+            }
+        }
   }
+    
     
     func dashedRow(_ title: String) -> some View {
         Text(title)
             .font(.body)
-            .foregroundStyle(Color.appGray)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
+            .foregroundStyle(Color.appInk.opacity(0.6))
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 18)
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(Color.appGray, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
