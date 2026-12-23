@@ -11,6 +11,8 @@ import SwiftData
 struct YouDidItView: View {
 
     var viewModel: TaskBreakdownViewModel
+    
+    @State private var appeared = false
 
     var body: some View {
         VStack(spacing: 16) {
@@ -46,7 +48,11 @@ struct YouDidItView: View {
             }
         }
         .padding()
+        .background { ConfettiView() }
         .background(Color.appBackground)
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.5), trigger: appeared)
+        .onAppear { appeared = true }
+        
     }
 }
 
