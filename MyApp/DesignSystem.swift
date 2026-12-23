@@ -11,10 +11,10 @@ import SwiftUI
 // change them HERE only and every screen updates.
 
 extension Color {
-    static let appBackground = Color(.systemGroupedBackground)  // 60%
-    static let appInk        = Color.primary                    // 30%
-    static let appAccent     = Color.accentColor                // 10%
-    static let appGray       = Color.secondary                  // secondary text
+    static let appBackground = Color("WhiteC")
+    static let appInk        = Color("DarkPlum")
+    static let appAccent     = Color("PurpleC")
+    static let appGray       = Color("GreyC")
 }
 
 // MARK: - Buttons
