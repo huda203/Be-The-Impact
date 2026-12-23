@@ -25,13 +25,21 @@ struct NewTaskView: View {
                 TechniqueCard(title: "Pomodoro",
                               icon: "hourglass",
                               hintIcon: "studentdesk",
-                              hint: "Works best with study tasks")
+                              hint: "Works best with study tasks",
+                steps: ["Focus for 25 minutes",
+                                     "Take a 5-minute break",
+                                     "After 4 rounds, take a longer break"],
+                             footer: "Short sprints make big tasks feel lighter.")
                 .tag(0)
 
                 TechniqueCard(title: "Break-down tasks",
                               icon: "list.clipboard",
                               hintIcon: "clock",
-                              hint: "Works best with daily tasks")
+                              hint: "Works best with daily tasks",
+                steps: ["Split your task into small steps",
+                                     "Start with the easiest one",
+                                     "Check off each step as you finish it"],
+                             footer: "Small steps make starting easier.")
                 .tag(1)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
@@ -61,26 +69,33 @@ struct TechniqueCard: View {
     let icon: String
     let hintIcon: String
     let hint: String
-    
+    let steps: [String]
+    let footer: String
+    @State private var isFlipped = false
+
     var body: some View {
-        
-        DarkCard{
-            VStack(alignment:.leading){
-                HStack(alignment:.top){
-                    
+        if isFlipped {
+            back
+        } else {
+            front
+        }
+    }
+
+    var front: some View {
+        DarkCard {
+            VStack(alignment: .leading) {
+                HStack(alignment: .top) {
                     Text(title)
                         .font(.title3.bold())
                     Spacer()
-                    Button { } label: {
+                    Button { isFlipped = true } label: {
                         Image(systemName: "info.circle")
                             .font(.title2)
                     }
                 }
-                
+
                 Spacer()
-                
-               
-                
+
                 HStack(spacing: 8) {
                     Image(systemName: hintIcon)
                     Text(hint)
@@ -91,13 +106,48 @@ struct TechniqueCard: View {
                 Image(systemName: icon)
                     .font(.system(size: 80))
             }
-            
             .foregroundStyle(Color.appAccent)
             .frame(height: 247)
         }
         .frame(width: 239)
+    }
 
-        
+    var back: some View {
+        DarkCard {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text("How it works")
+                        .font(.title3.bold())
+                    Spacer()
+                    Button { isFlipped = false } label: {
+                        Image(systemName: "xmark")
+                            .font(.title3)
+                    }
+                }
+                .foregroundStyle(Color.appAccent)
+
+                ForEach(steps.indices, id: \.self) { index in
+                    HStack(alignment: .top, spacing: 10) {
+                        Text("\(index + 1)")
+                            .font(.caption.bold())
+                            .foregroundStyle(Color.appInk)
+                            .frame(width: 22, height: 22)
+                            .background(Color.appAccent, in: Circle())
+                        Text(steps[index])
+                            .font(.subheadline)
+                    }
+                }
+
+                Spacer()
+
+                Text(footer)
+                    .font(.caption)
+                    .foregroundStyle(Color.appAccent)
+                    .frame(maxWidth: .infinity)
+            }
+            .frame(height: 247)
+        }
+        .frame(width: 239)
     }
 }
 
