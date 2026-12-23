@@ -53,6 +53,7 @@ struct NewTaskView: View {
                        .scrollTargetBehavior(.viewAligned)
                        .scrollPosition(id: $viewModel.selectedIndex)
                        .scrollIndicators(.hidden)
+                       .scrollClipDisabled()
                        .contentMargins(.horizontal, 77, for: .scrollContent)
                        .padding(.horizontal, -16)
                        .frame(height: 300)
@@ -93,7 +94,9 @@ struct TechniqueCard: View {
                     .opacity(isFlipped ? 1 : 0)
                     .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
             }
-            .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
+        .rotation3DEffect(.degrees(isFlipped ? 180 : 0),
+                          axis: (x: 0, y: 1, z: 0),
+                          perspective: 0.4)
             .animation(.easeInOut(duration: 0.5), value: isFlipped)
     }
 
