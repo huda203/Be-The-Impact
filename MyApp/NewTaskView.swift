@@ -74,11 +74,15 @@ struct TechniqueCard: View {
     @State private var isFlipped = false
 
     var body: some View {
-        if isFlipped {
-            back
-        } else {
-            front
-        }
+        ZStack {
+                front
+                    .opacity(isFlipped ? 0 : 1)
+                back
+                    .opacity(isFlipped ? 1 : 0)
+                    .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
+            }
+            .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
+            .animation(.easeInOut(duration: 0.5), value: isFlipped)
     }
 
     var front: some View {
@@ -88,7 +92,11 @@ struct TechniqueCard: View {
                     Text(title)
                         .font(.title3.bold())
                     Spacer()
-                    Button { isFlipped = true } label: {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.5)) {
+                            isFlipped = true
+                        }
+                    } label: {
                         Image(systemName: "info.circle")
                             .font(.title2)
                     }
@@ -119,11 +127,17 @@ struct TechniqueCard: View {
                     Text("How it works")
                         .font(.title3.bold())
                     Spacer()
-                    Button { isFlipped = false } label: {
+                    
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.5)) {
+                            isFlipped = false
+                        }
+                    } label: {
                         Image(systemName: "xmark")
                             .font(.title3)
                     }
                 }
+                
                 .foregroundStyle(Color.appAccent)
 
                 ForEach(steps.indices, id: \.self) { index in
