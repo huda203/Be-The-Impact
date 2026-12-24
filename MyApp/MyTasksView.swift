@@ -6,7 +6,7 @@
 //
 import SwiftUI
 
-// مهمة بومودورو (سميتها My عشان ما تتكرر مع أسماء زميلاتك)
+// مهمة بومودورو
 struct MyPomodoroItem: Identifiable {
     let id = UUID()
     let name: String
@@ -29,17 +29,18 @@ struct MyTasksView: View {
     // 0 = Pomodoro ، 1 = Breaking down
     @State private var selectedTab = 0
 
-    // بيانات تجريبية
-    let pomodoroTasks = [
+    // هل نفتح شاشة زميلاتك؟
+    @State private var showTechnique = false
+
+    // بيانات تجريبية (حطي [] عشان تشوفين الحالة الفاضية)
+    @State private var pomodoroTasks = [
         MyPomodoroItem(name: "Math revision", focusMinutes: 25, breakMinutes: 5, roundsDone: 2, roundsTotal: 4),
-        MyPomodoroItem(name: "Read chapter 3", focusMinutes: 25, breakMinutes: 5, roundsDone: 0, roundsTotal: 3),
-        MyPomodoroItem(name: "Write report", focusMinutes: 50, breakMinutes: 10, roundsDone: 1, roundsTotal: 2)
+        MyPomodoroItem(name: "Read chapter 3", focusMinutes: 25, breakMinutes: 5, roundsDone: 0, roundsTotal: 3)
     ]
 
-    let breakdownTasks = [
+    @State private var breakdownTasks = [
         MyBreakdownItem(name: "Clean my room", stepsDone: 2, stepsTotal: 4),
-        MyBreakdownItem(name: "Brush my teeth", stepsDone: 3, stepsTotal: 3),
-        MyBreakdownItem(name: "Study for exam", stepsDone: 0, stepsTotal: 5)
+        MyBreakdownItem(name: "Brush my teeth", stepsDone: 3, stepsTotal: 3)
     ]
 
     var body: some View {
@@ -47,8 +48,8 @@ struct MyTasksView: View {
 
             // العنوان
             Text("My Tasks")
-                .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(Color("DeepPlum"))
+                .font(.largeTitle.bold())
+                .foregroundStyle(Color.appInk)
 
             // التبديل بين القسمين
             Picker("", selection: $selectedTab) {
@@ -57,98 +58,124 @@ struct MyTasksView: View {
             }
             .pickerStyle(.segmented)
 
-            // الكروت
+            // الكروت أو الحالة الفاضية
             ScrollView {
                 VStack(spacing: 16) {
                     if selectedTab == 0 {
-                        ForEach(pomodoroTasks) { task in
-                            pomodoroCard(task)
+                        if pomodoroTasks.isEmpty {
+                            emptyView(icon: "timer",
+                                      title: "No Pomodoro tasks yet",
+                                      message: "Add a task and focus in short rounds with breaks.")
+                        } else {
+                            ForEach(pomodoroTasks) { task in
+                                pomodoroCard(task)
+                            }
                         }
                     } else {
-                        ForEach(breakdownTasks) { task in
-                            breakdownCard(task)
+                        if breakdownTasks.isEmpty {
+                            emptyView(icon: "sparkles",
+                                      title: "Nothing to break down",
+                                      message: "Tell us a big task and we will split it into small steps.")
+                        } else {
+                            ForEach(breakdownTasks) { task in
+                                breakdownCard(task)
+                            }
                         }
                     }
                 }
-                .padding(.bottom, 8)
             }
 
-            // الزر تحت
-            Button {
-                // لاحقًا: يفتح صفحة إضافة مهمة
-            } label: {
-                Text(selectedTab == 0 ? "+ New Pomodoro task" : "Break down a task")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                    .background(Color("DeepPlum"), in: Capsule())
+            // الزر الرئيسي من الـ DesignSystem
+            PrimaryButton(title: selectedTab == 0 ? "+ New Pomodoro task" : "Break down a task") {
+                showTechnique = true
             }
         }
         .padding(.horizontal, 24)
         .padding(.top, 16)
-        .padding(.bottom, 90)   // مسافة عشان الـ Tab bar
+        .background(Color.appBackground.ignoresSafeArea())
+        // مؤقت: نبدله بشاشة زميلتك لما تجهز
+        .sheet(isPresented: $showTechnique) {
+            Text("Coming soon")
+        }
+    }
+
+    // الحالة الفاضية
+    func emptyView(icon: String, title: String, message: String) -> some View {
+        VStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 40))
+                .foregroundStyle(Color.appInk)
+                .frame(width: 128, height: 128)
+                .background(Color.appGray, in: Circle())
+
+            Text(title)
+                .font(.title2.bold())
+                .foregroundStyle(Color.appInk)
+
+            Text(message)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 60)
     }
 
     // كرت بومودورو
     func pomodoroCard(_ task: MyPomodoroItem) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(task.name)
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(Color("DeepPlum"))
-                Text("\(task.focusMinutes) min focus · \(task.breakMinutes) min break")
-                    .font(.system(size: 14))
-                    .foregroundStyle(.gray)
-            }
+        LightCard {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(task.name)
+                        .font(.headline)
+                    Text("\(task.focusMinutes) min focus · \(task.breakMinutes) min break")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
 
-            Spacer()
+                Spacer()
 
-            Text("\(task.roundsDone) / \(task.roundsTotal)")
-                .font(.system(size: 13, weight: .bold))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(Color.gray.opacity(0.15), in: Capsule())
+                Text("\(task.roundsDone) / \(task.roundsTotal)")
+                    .font(.footnote.bold())
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.appGray, in: Capsule())
 
-            Button {
-                // لاحقًا: يبدأ الجلسة
-            } label: {
-                Image(systemName: "play.fill")
-                    .foregroundStyle(.white)
-                    .frame(width: 40, height: 40)
-                    .background(Color("DeepPlum"), in: Circle())
+                Button {
+                    // لاحقًا: يبدأ الجلسة
+                } label: {
+                    Image(systemName: "play.fill")
+                        .foregroundStyle(Color.appBackground)
+                        .frame(width: 40, height: 40)
+                        .background(Color.appInk, in: Circle())
+                }
             }
         }
-        .padding(20)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 24))
-        .shadow(color: .black.opacity(0.1), radius: 6, y: 2)
     }
 
     // كرت تقسيم المهام
     func breakdownCard(_ task: MyBreakdownItem) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text(task.name)
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(Color("DeepPlum"))
-                Spacer()
-                Image(systemName: "sparkles")
-                    .foregroundStyle(.blue)
+        LightCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text(task.name)
+                        .font(.headline)
+                    Spacer()
+                    Image(systemName: "sparkles")
+                        .foregroundStyle(Color.appAccent)
+                }
+
+                ProgressView(value: Double(task.stepsDone), total: Double(task.stepsTotal))
+                    .tint(Color.appInk)
+
+                Text("\(task.stepsDone) of \(task.stepsTotal) steps")
+                    .font(.footnote.bold())
+                    .foregroundStyle(.secondary)
             }
-
-            ProgressView(value: Double(task.stepsDone), total: Double(task.stepsTotal))
-                .tint(Color("DeepPlum"))
-
-            Text("\(task.stepsDone) of \(task.stepsTotal) steps")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.gray)
         }
-        .padding(20)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 24))
-        .shadow(color: .black.opacity(0.1), radius: 6, y: 2)
     }
 }
 
 #Preview {
     MyTasksView()
-} 
+}

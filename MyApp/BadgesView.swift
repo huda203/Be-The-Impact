@@ -8,8 +8,8 @@ import SwiftUI
 
 struct BadgesView: View {
 
-    // الدماغ اللي يحسب البادجز
-    @StateObject private var viewModel = BadgesViewModel()
+    // النسخة المشتركة من الـ ViewModel
+    @EnvironmentObject var viewModel: BadgesViewModel
 
     // 3 أعمدة
     let columns = [
@@ -23,35 +23,35 @@ struct BadgesView: View {
 
             // العنوان
             Text("Badges")
-                .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(Color("DeepPlum"))
+                .font(.largeTitle.bold())
+                .foregroundStyle(Color.appInk)
 
             // الشبكة
             LazyVGrid(columns: columns, spacing: 16) {
                 ForEach(viewModel.badges) { badge in
+                    let isOpen = viewModel.isUnlocked(badge)
 
-                    VStack(spacing: 12) {
-                        Image(systemName: viewModel.isUnlocked(badge) ? "star.fill" : "lock.fill")
-                            .font(.title)
-                            .foregroundStyle(.white)
-                            .frame(width: 64, height: 64)
-                            .background(viewModel.isUnlocked(badge) ? Color.yellow : Color.gray.opacity(0.3), in: Circle())
+                    // كرت أبيض من الـ DesignSystem
+                    LightCard {
+                        VStack(spacing: 12) {
+                            Image(systemName: isOpen ? "star.fill" : "lock.fill")
+                                .font(.title)
+                                .foregroundStyle(isOpen ? Color.appInk : Color.white)
+                                .frame(width: 64, height: 64)
+                                .background(isOpen ? Color.appAccent : Color.appGray, in: Circle())
 
-                        Text(badge.name)
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(Color("DeepPlum"))
-                            .multilineTextAlignment(.center)
-                            .lineLimit(2)
+                            Text(badge.name)
+                                .font(.footnote.weight(.semibold))
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                        }
+                        .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 24))
-                    .shadow(color: .black.opacity(0.1), radius: 6, y: 2)
                 }
             }
 
             // زر تجربة مؤقت (نحذفه بعدين)
-            Button("+1 task (تجربة)") {
+            PrimaryButton(title: "+1 task (test)") {
                 viewModel.taskCompleted()
             }
 
@@ -59,9 +59,11 @@ struct BadgesView: View {
         }
         .padding(.horizontal, 24)
         .padding(.top, 16)
+        .background(Color.appBackground.ignoresSafeArea())
     }
 }
 
 #Preview {
     BadgesView()
+        .environmentObject(BadgesViewModel())
 }
