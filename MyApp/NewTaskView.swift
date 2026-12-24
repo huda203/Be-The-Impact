@@ -15,7 +15,7 @@ struct NewTaskView: View {
         Text("What do you want to start?")
                 .font(.title2.bold())
             
-            TextField("Brush my teeth", text: $viewModel.title)
+            TextField("Clean my room", text: $viewModel.title)
                 .padding()
                 .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
                 .overlay(
