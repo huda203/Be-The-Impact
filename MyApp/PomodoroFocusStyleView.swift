@@ -45,6 +45,9 @@ struct FocusStyleView: View {
     @State private var taskName = ""
     @State private var selected: FocusStyle = .pomodoro
 
+    /// The name typed on the New task screen, so the user doesn't type it again.
+    var initialTaskName = ""
+
     /// Set to false if your ContentView already has a tab bar
     var showsTabBar = true
 
@@ -67,10 +70,13 @@ struct FocusStyleView: View {
             .padding(.top, 8)
             .padding(.bottom, showsTabBar ? 96 : 24)
 
-            if showsTabBar {
+          /*  if showsTabBar {
                 FloatingTabBar()
                     .padding(.bottom, 8)
-            }
+            }*/
+        }
+        .onAppear {
+            if taskName.isEmpty { taskName = initialTaskName }
         }
     }
 
@@ -82,9 +88,9 @@ struct FocusStyleView: View {
                 .foregroundStyle(FocusScreenColors.ink)
                 .accessibilityAddTraits(.isHeader)
 
-            Text("Pick the style that suits you today.")
+            /*Text("Pick the style that suits you today.")
                 .font(.subheadline)
-                .foregroundStyle(FocusScreenColors.lavenderGrey)
+                .foregroundStyle(FocusScreenColors.lavenderGrey)*/
         }
         .padding(.bottom, 24)
     }
@@ -210,7 +216,7 @@ struct FocusStyleCard: View {
 }
 
 // MARK: - Floating tab bar (Home / Tasks / Badges)
-struct FloatingTabBar: View {
+/*struct FloatingTabBar: View {
 
     var selectedIndex = 0
 
@@ -244,7 +250,7 @@ struct FloatingTabBar: View {
         .background(Capsule().fill(Color.white))
         .shadow(color: Color.black.opacity(0.12), radius: 12, x: 0, y: 4)
     }
-}
+}*/
 
 #Preview {
     NavigationStack {

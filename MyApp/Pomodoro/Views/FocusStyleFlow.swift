@@ -14,12 +14,15 @@ import SwiftUI
 import SwiftData
 
 struct FocusStyleFlow: View {
+    /// The name typed on the New task screen; fills Reema's text field.
+    var taskName = ""
+
     @Environment(\.modelContext) private var modelContext
     /// Set when the user taps Next; opens the matching setup screen.
     @State private var newTask: TaskItem?
 
     var body: some View {
-        FocusStyleView { name, style in
+        FocusStyleView(initialTaskName: taskName) { name, style in
             // Her screen has its own FocusStyle (.pomodoro / .flexible);
             // the shared model uses PomodoroStyle (.classic / .flexible).
             let task = TaskItem(
@@ -32,8 +35,8 @@ struct FocusStyleFlow: View {
             modelContext.insert(task)
             newTask = task
         }
-        // Her screen draws its own back arrow, so hide the system one (no double back button).
-        .navigationBarBackButtonHidden(true)
+        // Uses the system back button (Apple's HIG): same glass button on every screen,
+        // and swipe-from-the-edge to go back keeps working.
         .navigationDestination(item: $newTask) { task in
             if task.pomodoroStyle == .flexible {
                 FlexibleSetupView(task: task)

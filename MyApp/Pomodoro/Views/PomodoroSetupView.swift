@@ -82,9 +82,12 @@ struct PomodoroSetupView: View {
                 .font(.title2.bold())
                 .foregroundStyle(Color.appInk)
                 .accessibilityAddTraits(.isHeader)
-            Text("Choose the time that fits your energy today.")
+                //.padding(.bottom, 30)
+                .padding(.top, -10)
+
+          /*  Text("Choose the time that fits your energy today.")
                 .font(.subheadline)
-                .foregroundStyle(Color.appGray)
+                .foregroundStyle(Color.appGray)*/
         }
     }
 
