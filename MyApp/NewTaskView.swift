@@ -35,7 +35,8 @@ struct NewTaskView: View {
                                              steps: ["Focus for 25 minutes",
                                                      "Take a 5-minute break",
                                                      "After 4 rounds, take a longer break"],
-                                             footer: "Short sprints make big tasks feel lighter.")
+                                             footer: "Short sprints make big tasks feel lighter.",
+                               isSelected: viewModel.selectedIndex == 0)
                                    .id(0)
 
                                TechniqueCard(title: "Break-down tasks",
@@ -45,7 +46,8 @@ struct NewTaskView: View {
                                              steps: ["Split your task into small steps",
                                                      "Start with the easiest one",
                                                      "Check off each step as you finish it"],
-                                             footer: "Small steps make starting easier.")
+                                             footer: "Small steps make starting easier.",
+                               isSelected: viewModel.selectedIndex == 1)
                                    .id(1)
                            }
                            .scrollTargetLayout()
@@ -84,20 +86,25 @@ struct TechniqueCard: View {
     let hint: String
     let steps: [String]
     let footer: String
+    let isSelected: Bool
     @State private var isFlipped = false
 
     var body: some View {
         ZStack {
-                front
-                    .opacity(isFlipped ? 0 : 1)
-                back
-                    .opacity(isFlipped ? 1 : 0)
-                    .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
-            }
+            front
+                .opacity(isFlipped ? 0 : 1)
+            back
+                .opacity(isFlipped ? 1 : 0)
+                .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
+        }
+        .overlay(
+            RoundedRectangle(cornerRadius: 18)
+                .strokeBorder(Color.appAccent, lineWidth: isSelected ? 3 : 0)
+        )
         .rotation3DEffect(.degrees(isFlipped ? 180 : 0),
                           axis: (x: 0, y: 1, z: 0),
                           perspective: 0.4)
-            .animation(.easeInOut(duration: 0.5), value: isFlipped)
+        .animation(.easeInOut(duration: 0.5), value: isFlipped)
     }
 
     var front: some View {
