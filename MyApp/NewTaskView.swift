@@ -110,6 +110,9 @@ struct TechniqueCard: View {
                           axis: (x: 0, y: 1, z: 0),
                           perspective: 0.4)
         .animation(.easeInOut(duration: 0.5), value: isFlipped)
+       
+        .scaleEffect(isSelected ? 1 : 0.9)
+        .animation(.easeInOut(duration: 0.25), value: isSelected)
     }
 
     var front: some View {
