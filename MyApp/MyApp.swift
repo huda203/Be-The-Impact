@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 @main
 struct MyAppApp: App {
@@ -11,5 +12,6 @@ struct MyAppApp: App {
             MainTabView()
                 .environmentObject(badges)
         }
+        .modelContainer(for: [TaskItem.self, Badge.self])
     }
 }

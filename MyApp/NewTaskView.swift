@@ -9,11 +9,16 @@ import SwiftUI
 
 struct NewTaskView: View {
     @State private var viewModel = NewTaskViewModel()
+
+    /// Called when the user taps Next, with the task name and the chosen technique.
+    var onNext: (String, Technique) -> Void = { _, _ in }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 4) { //spacing: 16
         Text("What do you want to start?")
                 .font(.title2.bold())
+                .padding(.bottom, 40) //56
+
             
             TextField("Clean my room", text: $viewModel.title)
                 .padding()
@@ -22,7 +27,7 @@ struct NewTaskView: View {
                     RoundedRectangle(cornerRadius: 12)
                         .stroke(Color.appGray.opacity(0.4), lineWidth: 1)
                 )
-                .padding(.top, 56)
+               // .padding(.top, 40) //56
             
             Spacer()
             
@@ -72,7 +77,8 @@ struct NewTaskView: View {
             Spacer()
 
             PrimaryButton(title: "Next") {
-                print("Start: \(viewModel.title), card \(viewModel.selectedIndex ?? 0)")
+                // Card 0 is Pomodoro, card 1 is Break-down.
+                onNext(viewModel.title, viewModel.selectedIndex == 1 ? .breakdown : .pomodoro)
             }
             .disabled(!viewModel.canStart)
             .opacity(viewModel.canStart ? 1 : 0.5)
