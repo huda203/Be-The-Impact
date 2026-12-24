@@ -87,10 +87,8 @@ struct SessionCompleteView: View {
                 .opacity(showsText ? 1 : 0)
         }
         .onAppear(perform: playEntrance)
-        // Huda's confetti burst and sound. Over everything, but taps go through to "Done".
-        // Skipped with Reduce Motion, since it fills the screen with moving pieces.
-        // TODO: turn on when Huda's ConfettiView, "DeepPlum" color and success.mp3 are in the project:
-        // delete the two lines marked "until confetti", and remove the // from the three lines below them.
+        
+        
         .overlay {
             if showsConfetti && !reduceMotion {
                 Color.clear   // until confetti

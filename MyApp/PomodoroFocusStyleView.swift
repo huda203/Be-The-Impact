@@ -1,12 +1,12 @@
 import SwiftUI
 
-// Colors from your team's Assets
+// Colors come from DesignSystem, so every screen uses the same ones.
 private enum FocusScreenColors {
-    static let background   = Color("WhiteC")
-    static let periwinkle   = Color("PurpleC")
-    static let ink          = Color("BlackC")
+    static let background   = Color.appBackground
+    static let periwinkle   = Color.appAccent
+    static let ink          = Color.appInk
     static let plum         = Color("DarkPlum")
-    static let lavenderGrey = Color("GreyC")
+    static let lavenderGrey = Color.appGray
 }
 
 // The two ways to focus
@@ -42,8 +42,6 @@ enum FocusStyle: String, CaseIterable, Identifiable {
 // MARK: - Screen 3
 struct FocusStyleView: View {
 
-    @Environment(\.dismiss) private var dismiss
-
     @State private var taskName = ""
     @State private var selected: FocusStyle = .pomodoro
 
@@ -59,14 +57,14 @@ struct FocusStyleView: View {
                 .ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 0) {
-                backButton
                 header
                 taskField
                 cards
                 Spacer(minLength: 16)
                 nextButton
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal)
+            .padding(.top, 8)
             .padding(.bottom, showsTabBar ? 96 : 24)
 
             if showsTabBar {
@@ -76,39 +74,29 @@ struct FocusStyleView: View {
         }
     }
 
-    // Back arrow
-    private var backButton: some View {
-        Button {
-            dismiss()
-        } label: {
-            Image(systemName: "chevron.left")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundColor(FocusScreenColors.ink)
-                .padding(.vertical, 12)
-        }
-    }
-
     // Title + subtitle
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("How do you want to focus?")
-                .font(.system(size: 26, weight: .bold))
-                .foregroundColor(FocusScreenColors.ink)
+                .font(.title2.bold())
+                .foregroundStyle(FocusScreenColors.ink)
+                .accessibilityAddTraits(.isHeader)
 
             Text("Pick the style that suits you today.")
-                .font(.system(size: 16))
-                .foregroundColor(Color.gray)
+                .font(.subheadline)
+                .foregroundStyle(FocusScreenColors.lavenderGrey)
         }
-        .padding(.horizontal, 6)
         .padding(.bottom, 24)
     }
 
     // Task name field
     private var taskField: some View {
         TextField("Math revision", text: $taskName)
-            .font(.system(size: 17))
-            .padding(.horizontal, 20)
-            .frame(height: 56)
+            .font(.body)
+            .submitLabel(.done)
+            .accessibilityLabel("Task")
+            .padding(.horizontal, 16)
+            .frame(minHeight: 56)
             .background(Color.white)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(
@@ -129,21 +117,12 @@ struct FocusStyleView: View {
                 }
             }
         }
-        .padding(.horizontal, 6)
     }
 
     // Next button
     private var nextButton: some View {
-        Button {
+        PrimaryButton(title: "Next") {
             onNext(taskName, selected)
-        } label: {
-            Text("Next")
-                .font(.system(size: 20, weight: .bold))
-                .foregroundColor(FocusScreenColors.ink)
-                .frame(maxWidth: .infinity)
-                .frame(height: 60)
-                .background(FocusScreenColors.periwinkle)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
     }
 }
@@ -162,12 +141,12 @@ struct FocusStyleCard: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(style.title)
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundColor(FocusScreenColors.ink)
+                        .font(.title3.bold())
+                        .foregroundStyle(FocusScreenColors.ink)
 
                     Text(style.detail)
-                        .font(.system(size: 16))
-                        .foregroundColor(Color.gray)
+                        .font(.subheadline)
+                        .foregroundStyle(FocusScreenColors.lavenderGrey)
                         .multilineTextAlignment(.leading)
                 }
 
@@ -192,6 +171,9 @@ struct FocusStyleCard: View {
             }
         }
         .buttonStyle(.plain)
+        // VoiceOver reads the card as one choice and says which one is picked.
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
     // Dark square with the hourglass
@@ -201,9 +183,10 @@ struct FocusStyleCard: View {
             .frame(width: 66, height: 92)
             .overlay(
                 Image(systemName: style.symbol)
-                    .font(.system(size: 30, weight: .semibold))
-                    .foregroundColor(FocusScreenColors.periwinkle)
+                    .font(.title.weight(.semibold))
+                    .foregroundStyle(FocusScreenColors.periwinkle)
             )
+            .accessibilityHidden(true)
     }
 
     // Check circle (top right)
@@ -216,11 +199,11 @@ struct FocusStyleCard: View {
                 .overlay(
                     Image(systemName: "checkmark")
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(FocusScreenColors.ink)
+                        .foregroundStyle(FocusScreenColors.ink)
                 )
         } else {
             Circle()
-                .stroke(Color.gray.opacity(0.7), lineWidth: 2)
+                .stroke(FocusScreenColors.lavenderGrey.opacity(0.7), lineWidth: 2)
                 .frame(width: 28, height: 28)
         }
     }
@@ -246,7 +229,7 @@ struct FloatingTabBar: View {
                     Text(items[i].title)
                         .font(.system(size: 11, weight: .semibold))
                 }
-                .foregroundColor(i == selectedIndex ? FocusScreenColors.plum
+                .foregroundStyle(i == selectedIndex ? FocusScreenColors.plum
                                                     : FocusScreenColors.ink)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
@@ -264,5 +247,7 @@ struct FloatingTabBar: View {
 }
 
 #Preview {
-    FocusStyleView()
+    NavigationStack {
+        FocusStyleView()
+    }
 }

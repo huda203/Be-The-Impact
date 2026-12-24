@@ -33,7 +33,7 @@ struct FocusSessionView: View {
     /// "I got distracted": opens the sheet to write the distraction down.
     let onGotDistracted: () -> Void
 
-    private static let takeBreakHint = "Focus for 5 minutes to earn another minute of break."
+    private static let takeBreakHint = ""
 
     var body: some View {
         VStack(spacing: 0) {

@@ -88,20 +88,20 @@ struct PomodoroSessionView: View {
         .onChange(of: viewModel.isShowingNudge) { _, isShowing in
             if isShowing { AccessibilityNotification.Announcement(viewModel.nudgeText).post() }
         }
-        .alert("End this session?", isPresented: $viewModel.isConfirmingEnd) {
+        .alert("End session", isPresented: $viewModel.isConfirmingEnd) {
             Button("Keep going", role: .cancel) { }
             // ✕ leaves without a summary in both styles. Flexible's summary is behind "Done".
             Button("End session", role: .destructive) { dismiss() }
         } message: {
-            Text("You'll stop this Pomodoro. Your task stays on your list.")
+            Text("Are you sure you want to stop this session?")
         }
         // The timer keeps running behind it.
         .sheet(isPresented: $isWritingDistraction) {
             DistractionSheet(alreadySaved: viewModel.sessionDistractions) { viewModel.saveDistraction($0) }
         }
-        .alert("Finish this session?", isPresented: $isConfirmingDone) {
+        .alert("End session", isPresented: $isConfirmingDone) {
             Button("Keep going", role: .cancel) { }
-            Button("Finish") { viewModel.finish() }
+            Button("End") { viewModel.finish() }
         } message: {
             Text("You'll see how long you focused. Your task stays on your list.")
         }

@@ -21,10 +21,10 @@ struct PomodoroSetupView: View {
 
     /// Vertical gaps between the parts of the screen, measured from the Sketch.
     private enum Gap {
-        static let subtitleToTask: CGFloat = 44
-        static let taskToCards: CGFloat = 60
+        static let subtitleToTask: CGFloat = 24   // was 44
+        static let taskToCards: CGFloat = 32      // was 60
         static let cardsToDots: CGFloat = 12
-        static let dotsToRounds: CGFloat = 22
+        static let dotsToRounds: CGFloat = 16     // was 22
     }
 
     init(task: TaskItem) {
