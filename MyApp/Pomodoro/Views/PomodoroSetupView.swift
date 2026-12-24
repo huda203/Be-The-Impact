@@ -2,8 +2,9 @@
 //  PomodoroSetupView.swift
 //  Pomodoro feature
 //
-//  "How long can you focus?" — the Classic Pomodoro settings screen.
-//  Entry point of the feature: Reema's style picker will push this with the TaskItem.
+//  "How long can you focus?": the Classic Pomodoro setup screen.
+//  The style picker opens it with the TaskItem (FlexibleSetupView for Flexible tasks).
+//  Editable title, a carousel of duration cards, a rounds stepper, "Start focusing".
 //  The session opens full screen, so the focus screen has ✕ instead of a back button.
 //
 
@@ -17,7 +18,7 @@ struct PomodoroSetupView: View {
     /// Duration card size from the Sketch (220 × 300). Grows with Dynamic Type.
     @ScaledMetric(relativeTo: .body) private var cardWidth: CGFloat = 220
     @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 300
-    
+
     /// Vertical gaps between the parts of the screen, measured from the Sketch.
     private enum Gap {
         static let subtitleToTask: CGFloat = 44
@@ -50,7 +51,7 @@ struct PomodoroSetupView: View {
             }
             .padding(.horizontal)
             .padding(.top, 20)
-            .padding(.bottom )
+            .padding(.bottom)
         }
         // Pinned to the bottom with the same padding as the session screens,
         // so "Start focusing" and "I got distracted" sit on the same line
@@ -98,6 +99,7 @@ struct PomodoroSetupView: View {
         }
     }
 
+    /// Swipe or tap a card to pick it; the centered card is the selected one.
     private var presetCarousel: some View {
         VStack(spacing: Gap.cardsToDots) {
             GeometryReader { geometry in
@@ -154,6 +156,102 @@ struct PomodoroSetupView: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Pieces used only on this screen
+
+/// One card in the carousel: hourglass, "25 min", "focus, then a 5 min break".
+private struct DurationPresetCard: View {
+    let preset: PomodoroPreset
+    let isSelected: Bool
+
+    var body: some View {
+        PomodoroDarkCard(isHighlighted: isSelected) {
+            VStack(spacing: 12) {
+                // Light outline and a faint glass so the hourglass sits well on the dark card.
+                HourglassView(progress: 0.35, outline: .appBackground, glass: .white.opacity(0.1))
+                    .frame(height: 120)
+
+                Text("\(preset.focusMinutes) min")
+                    .font(.largeTitle.bold())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+
+                Text("focus, then a \(preset.breakMinutes) min break")
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .opacity(0.8)
+            }
+            // Fill the card's fixed size (set by the carousel) and center the content.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .scaleEffect(isSelected ? 1 : 0.88)
+        .animation(.easeOut(duration: 0.2), value: isSelected)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(preset.focusMinutes) minutes of focus, then a \(preset.breakMinutes) minute break")
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+/// "Rounds / about 1h 55 min in total   (−) 4 (+)".
+/// VoiceOver users swipe up or down on it to change the number.
+private struct RoundsStepper: View {
+    let rounds: Int
+    let totalText: String
+    let canDecrement: Bool
+    let canIncrement: Bool
+    let onDecrement: () -> Void
+    let onIncrement: () -> Void
+
+    var body: some View {
+        PomodoroRowCard {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Rounds")
+                        .font(.headline)
+                    Text(totalText)
+                        .font(.footnote)
+                        .foregroundStyle(Color.appGray)
+                }
+
+                Spacer(minLength: 8)
+
+                stepButton("minus", enabled: canDecrement, action: onDecrement)
+
+                Text("\(rounds)")
+                    .font(.title3.bold())
+                    .monospacedDigit()
+                    .frame(minWidth: 24)
+
+                stepButton("plus", enabled: canIncrement, action: onIncrement)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Rounds")
+        .accessibilityValue("\(rounds), \(totalText)")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: if canIncrement { onIncrement() }
+            case .decrement: if canDecrement { onDecrement() }
+            @unknown default: break
+            }
+        }
+    }
+
+    /// The visible circle is 36 pt; the tap area stays 44 pt (Apple's minimum).
+    private func stepButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .frame(width: 36, height: 36)
+                .background(Color.appBackground, in: Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(enabled ? Color.appInk : Color.appGray.opacity(0.4))
+        .disabled(!enabled)
     }
 }
 

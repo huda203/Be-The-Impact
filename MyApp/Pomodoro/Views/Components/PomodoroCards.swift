@@ -1,11 +1,14 @@
 //
-//  PomodoroDarkCard.swift
+//  PomodoroCards.swift
 //  Pomodoro feature
 //
-//  The Pomodoro screens' own black card (the duration cards on the setup screen),
-//  so it can match the Sketch without changing DarkCard for the whole team.
-//  White rows use PomodoroRowCard. Flexible's "Break earned" pill is EarnedBreakPill.
-//  Colors come from the design system tokens, so palette changes still apply.
+//  Small building blocks shared by the Pomodoro screens:
+//    • PomodoroDarkCard: the black duration cards on the setup screen.
+//    • PomodoroRowCard:  the white rows (task title, rounds).
+//    • EarnedBreakPill:  Flexible's "Break earned: 4 min 30 s".
+//  They live here, not in DesignSystem, so they can match the Sketch without
+//  changing DarkCard and LightCard for the whole team. Colors still come from the
+//  design system, so palette changes apply.
 //
 
 import SwiftUI
@@ -15,7 +18,6 @@ struct PomodoroDarkCard<Content: View>: View {
     var isHighlighted = false
     let content: Content
 
-    // Change these to match the Sketch.
     private let cornerRadius: CGFloat = 24
     private let padding: CGFloat = 20
     private let highlightWidth: CGFloat = 2.5
@@ -36,12 +38,9 @@ struct PomodoroDarkCard<Content: View>: View {
     }
 }
 
-
-
 struct PomodoroRowCard<Content: View>: View {
     let content: Content
 
-    // Change these to match the Sketch.
     private let cornerRadius: CGFloat = 16
     private let horizontalPadding: CGFloat = 16
     private let verticalPadding: CGFloat = 14
@@ -63,10 +62,7 @@ struct PomodoroRowCard<Content: View>: View {
     }
 }
 
-
-
-/// "Break earned: 4 min 30 s" — the pill on Flexible's focus and break screens.
-/// The design system has no pill yet, so it lives here with the other Pomodoro pieces.
+/// Shown on Flexible's focus and break screens. VoiceOver reads the time in words.
 struct EarnedBreakPill: View {
     let time: TimeInterval
 
@@ -81,7 +77,7 @@ struct EarnedBreakPill: View {
     }
 }
 
-#Preview {
+#Preview("Dark cards") {
     VStack(spacing: 16) {
         PomodoroDarkCard {
             Text("25 min").font(.title2.bold())
@@ -94,7 +90,7 @@ struct EarnedBreakPill: View {
     .background(Color.appBackground)
 }
 
-#Preview {
+#Preview("Row cards and pill") {
     VStack(spacing: 16) {
         PomodoroRowCard {
             Text("Math revision").foregroundStyle(Color.appGray)

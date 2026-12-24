@@ -2,8 +2,9 @@
 //  PomodoroSetupViewModel.swift
 //  Pomodoro feature
 //
-//  Backs "How long can you focus?": picks a preset and a number of rounds,
-//  saves them on the TaskItem, and creates the session.
+//  Backs Classic's "How long can you focus?" screen: the duration cards (presets),
+//  the number of rounds, the editable title, and starting the session.
+//  The choices are saved on the TaskItem, so the screen opens with them next time.
 //
 
 import Foundation
@@ -67,10 +68,39 @@ final class PomodoroSetupViewModel {
     // MARK: Start
 
     /// Saves the choices on the task and returns a session that starts now.
+    /// (Flexible doesn't come through here, so it never overwrites these Classic settings.)
     func startSession() -> PomodoroSessionViewModel {
         task.focusMinutes = selectedPreset.focusMinutes
         task.breakMinutes = selectedPreset.breakMinutes
         task.rounds = rounds
         return PomodoroSessionViewModel(task: task)
     }
+}
+
+// MARK: - Duration cards
+
+/// One duration card: focus length and the break after it.
+/// To change the cards, edit `all` only.
+struct PomodoroPreset: Identifiable, Hashable {
+    let focusMinutes: Int
+    let breakMinutes: Int
+
+    var id: Int { focusMinutes }   // each card has a different focus length
+
+    static let all: [PomodoroPreset] = {
+        var presets = [
+            PomodoroPreset(focusMinutes: 15, breakMinutes: 3),
+            PomodoroPreset(focusMinutes: 25, breakMinutes: 5),
+            PomodoroPreset(focusMinutes: 50, breakMinutes: 10)
+        ]
+        // TESTING ONLY: delete before pushing
+        // A 1-minute card to try a whole session quickly. #if DEBUG keeps it out of App Store builds.
+        #if DEBUG
+        presets.insert(PomodoroPreset(focusMinutes: 1, breakMinutes: 1), at: 0)
+        #endif
+        return presets
+    }()
+
+    /// Selected when the task's saved settings don't match a card.
+    static let standard = PomodoroPreset(focusMinutes: 25, breakMinutes: 5)
 }

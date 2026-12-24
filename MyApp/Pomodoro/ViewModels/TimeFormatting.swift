@@ -7,8 +7,8 @@
 
 import Foundation
 
+/// An enum with no cases: just a namespace for these functions.
 enum TimeFormatting {
-
     /// Whole seconds shown on screen. Rounds up, so the timer shows 25:00 at the start
     /// and only reaches 0:00 when the time is really over.
     static func displaySeconds(_ interval: TimeInterval) -> Int {

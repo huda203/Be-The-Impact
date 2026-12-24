@@ -3,11 +3,11 @@
 //  Pomodoro feature
 //
 //  The focus round, for both styles.
-//  Classic: "Math revision / Focus · round 2 of 4", hourglass, 18:20 (counting down),
-//  round dashes, "I got distracted".
-//  Flexible: "Math revision", hourglass, 23:14 "focused so far", "Break earned" pill,
-//  "I got distracted", "Stop and take my break".
-//  It only displays values; PomodoroSessionView feeds it from the view model.
+//  Classic: title, "Focus · round 2 of 4", hourglass, countdown, round dashes, "I got distracted".
+//  Flexible: title, "Break earned" pill, hourglass, count-up "focused so far",
+//  the hint, "I got distracted" + "Take my break", then "Done".
+//  It only displays values and reports taps; PomodoroSessionView connects it to the view model.
+//  Optional actions (nil = button hidden) are how one screen serves both styles.
 //
 
 import SwiftUI
@@ -26,8 +26,12 @@ struct FocusSessionView: View {
     /// Flexible: the break ready to take, shown in the pill.
     var earnedBreak: TimeInterval? = nil
     var canTakeBreak = false
-    /// Flexible: "Stop and take my break". nil hides the button (Classic).
+    /// Flexible: "Take my break". nil hides the button (Classic).
     var onTakeBreak: (() -> Void)? = nil
+    /// Flexible: "Done", ends the session and shows the summary. nil hides the button (Classic).
+    var onDone: (() -> Void)? = nil
+    /// "I got distracted": opens the sheet to write the distraction down.
+    let onGotDistracted: () -> Void
 
     private static let takeBreakHint = "Focus for 5 minutes to earn another minute of break."
 
@@ -48,6 +52,12 @@ struct FocusSessionView: View {
 
             Spacer(minLength: 24)
 
+            // Flexible: above the hourglass, like the design.
+            if let earnedBreak {
+                EarnedBreakPill(time: earnedBreak)
+                    .padding(.bottom, 16)
+            }
+
             HourglassSlot(progress: progress)
                 .frame(maxHeight: 220)
 
@@ -66,35 +76,78 @@ struct FocusSessionView: View {
                     .padding(.top, 12)
             }
 
-            if let earnedBreak {
-                EarnedBreakPill(time: earnedBreak)
-                    .padding(.top, 8)
-            }
-
             Spacer(minLength: 24)
 
-            // Distractions come in step 4. The button is here so the layout matches the design.
-            SecondaryButton(title: "I got distracted") { }
-                .disabled(true)
-                .opacity(0.4)
-
             if let onTakeBreak {
-                PrimaryButton(title: "Stop and take my break", action: onTakeBreak)
-                    .disabled(!canTakeBreak)
-                    .opacity(canTakeBreak ? 1 : 0.4)
-                    .accessibilityHint(canTakeBreak ? "" : Self.takeBreakHint)
-                    .padding(.top, 12)
-
                 // Kept in the layout when hidden, so nothing moves when the button turns on.
                 Text(Self.takeBreakHint)
                     .font(.footnote)
                     .foregroundStyle(Color.appGray)
                     .multilineTextAlignment(.center)
-                    .padding(.top, 8)
+                    .padding(.bottom, 8)
                     .opacity(canTakeBreak ? 0 : 1)
                     .accessibilityHidden(true)   // read as the button's hint instead
+
+                // Side by side like the design; stacked if the text is too big to fit (large Dynamic Type).
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        distractedButton
+                        takeBreakButton(onTakeBreak)
+                    }
+                    VStack(spacing: 12) {
+                        distractedButton
+                        takeBreakButton(onTakeBreak)
+                    }
+                }
+            } else {
+                distractedButton
+            }
+
+            if let onDone {
+                PrimaryButton(title: "Done", action: onDone)
+                    .accessibilityHint("Ends the session and shows how long you focused")
+                    .padding(.top, 12)
             }
         }
+    }
+
+    private var distractedButton: some View {
+        SecondaryButton(title: "I got distracted", action: onGotDistracted)
+            .accessibilityHint("Write it down for later. Your timer keeps running.")
+    }
+
+    private func takeBreakButton(_ action: @escaping () -> Void) -> some View {
+        PrimaryButton(title: "Take my break", action: action)
+            .disabled(!canTakeBreak)
+            .opacity(canTakeBreak ? 1 : 0.4)
+            .accessibilityHint(canTakeBreak ? "" : Self.takeBreakHint)
+    }
+}
+
+// MARK: - Round dashes
+
+/// Classic's dashes under the timer, one per round: done rounds dark,
+/// the current one in the accent color, later ones faint.
+private struct RoundIndicator: View {
+    let currentRound: Int   // starts at 1
+    let totalRounds: Int
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(1...max(totalRounds, 1), id: \.self) { round in
+                Capsule()
+                    .fill(color(for: round))
+                    .frame(width: 22, height: 4)
+            }
+        }
+        // The subtitle already says "round 2 of 4", so VoiceOver skips the dashes.
+        .accessibilityHidden(true)
+    }
+
+    private func color(for round: Int) -> Color {
+        if round < currentRound { return Color.appInk }
+        if round == currentRound { return Color.appAccent }
+        return Color.appGray.opacity(0.3)
     }
 }
 
@@ -105,7 +158,8 @@ struct FocusSessionView: View {
         time: 1100,
         progress: 0.27,
         currentRound: 2,
-        totalRounds: 4
+        totalRounds: 4,
+        onGotDistracted: {}
     )
     .padding()
     .background(Color.appBackground)
@@ -122,7 +176,9 @@ struct FocusSessionView: View {
         totalRounds: nil,
         earnedBreak: 4 * 60,
         canTakeBreak: true,
-        onTakeBreak: {}
+        onTakeBreak: {},
+        onDone: {},
+        onGotDistracted: {}
     )
     .padding()
     .background(Color.appBackground)
@@ -139,7 +195,9 @@ struct FocusSessionView: View {
         totalRounds: nil,
         earnedBreak: 0,
         canTakeBreak: false,
-        onTakeBreak: {}
+        onTakeBreak: {},
+        onDone: {},
+        onGotDistracted: {}
     )
     .padding()
     .background(Color.appBackground)

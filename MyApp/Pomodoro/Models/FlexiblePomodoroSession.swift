@@ -9,11 +9,11 @@
 //  - Focus has no end time: the timer counts up from 0:00.
 //  - Every full 5 minutes of focus earns 1 minute of break. Unfinished
 //    5-minute stretches earn nothing, but still count as focus time.
-//  - "Stop and take my break" works once at least 1 minute of break is available.
+//  - "Take my break" works once at least 1 minute of break is available.
 //  - Break time not used (by going back to focus early) carries over to the next
 //    break, to the second, until the session ends.
 //  - When the break reaches 0:00 it waits for "Back to focus", like Classic.
-//  - The session ends only when the user ends it (✕).
+//  - The session ends only when the user taps "Done" (✕ leaves without a summary).
 //
 
 import Foundation
@@ -30,11 +30,12 @@ struct FlexiblePomodoroSession: PomodoroSession {
 
     /// When the current focus round started (used during focus).
     private var focusStartedAt: Date
-    /// The break being taken (used during a break). Reuses the same clock as Classic.
+    /// The break being taken (used during a break). A break has a fixed length once taken,
+    /// so it reuses Classic's SessionClock. Focus doesn't: it has no end.
     private var breakClock = SessionClock(startedAt: .distantPast, duration: 0)
     /// Unused break from earlier rounds, waiting to be added to the next break.
     private var carriedOverBreak: TimeInterval = 0
-    /// Focus time of the rounds that have ended.
+    /// Focus time of the rounds that have ended (for the completion screen).
     private var focusedBeforeThisRound: TimeInterval = 0
 
     var plannedRounds: Int? { nil }
@@ -99,7 +100,8 @@ struct FlexiblePomodoroSession: PomodoroSession {
 
     // MARK: Moving between phases
 
-    /// Nothing moves on by itself: focus has no end, and a finished break waits.
+    /// Empty on purpose: in Flexible only the user's taps change the phase.
+    /// Focus has no end, and a finished break waits for "Back to focus".
     mutating func update(at now: Date) { }
 
     mutating func takeBreak(at now: Date) {
@@ -124,7 +126,8 @@ struct FlexiblePomodoroSession: PomodoroSession {
         phase = .finished
     }
 
-    /// Adds the current focus round to the totals. Rounds with no real focus time don't count.
+    /// Adds the current focus round to the totals. A round under 1 second (tapping
+    /// "Back to focus" then "Done" right away) isn't counted as a round.
     private mutating func endFocusRound(at now: Date) {
         let focus = focusThisRound(at: now)
         guard focus >= 1 else { return }

@@ -4,12 +4,14 @@
 //
 //  The full-screen session, for both Classic and Flexible. Shows the focus, break
 //  or completion screen for the current phase, and owns everything they share:
-//  the ✕ button, the "End this session?" alert, the clock, the haptics,
-//  the shared hourglass and Flexible's nudge.
+//  the ✕ button and alerts, the clock, haptics and tick sound, the shared hourglass,
+//  the break activity, the distraction sheet and Flexible's nudge.
+//  The three screens only display values; this view connects them to the view model.
 //
 
 import SwiftUI
 import SwiftData
+import AudioToolbox   // the tick sound
 
 struct PomodoroSessionView: View {
     @Bindable var viewModel: PomodoroSessionViewModel
@@ -17,17 +19,29 @@ struct PomodoroSessionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
+    /// The break's activity, as an index into BreakActivity.all. Kept here, not in BreakView,
+    /// because BreakView is rebuilt for every break and couldn't remember the last one.
+    @State private var breakActivity = BreakActivity.randomIndex(otherThan: nil)
+
+    /// Flexible's "Done" asks before ending the session.
+    @State private var isConfirmingDone = false
+    /// Shows the "I got distracted" sheet.
+    @State private var isWritingDistraction = false
+
     var body: some View {
         VStack(spacing: 0) {
             closeButtonRow
             content
         }
+        // Focus/break fades out when the session ends; the completion screen animates itself in.
+        .animation(.easeOut(duration: 0.3), value: viewModel.isActive)
         // One hourglass for the whole session, drawn over the focus/break screen's
         // hourglass spot, so it flips between focus and break instead of being replaced.
         .sharedHourglass(
             progress: viewModel.progress,
             isBreak: viewModel.isOnBreak,
-            isRunning: !viewModel.isBreakOver
+            isRunning: !viewModel.isBreakOver,
+            isFinished: !viewModel.isActive
         )
         // Flexible's nudge: a small message that never blocks or pauses anything.
         .overlay(alignment: .top) {
@@ -44,18 +58,30 @@ struct PomodoroSessionView: View {
         .background(Color.appBackground)
         // Redraws the time while the screen is visible.
         .task { await viewModel.runClock() }
+        // A new random activity each break, never the same as the last one.
+        .onChange(of: viewModel.isOnBreak) { _, isOnBreak in
+            if isOnBreak { breakActivity = BreakActivity.randomIndex(otherThan: breakActivity) }
+        }
         // Catches up at once after the app was in the background.
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active { viewModel.refresh() }
         }
         // A gentle tap when a round or the whole session ends, not on the user's own taps.
-        // (Flexible's phases only change when the user taps, so it skips this.)
+        // (Flexible's phases only change when the user taps, so it skips this,
+        // except for the end of the session, which is a celebration in both styles.)
         .sensoryFeedback(trigger: viewModel.phase) { _, newPhase in
-            guard !viewModel.isOpenEnded else { return nil }
+            guard !viewModel.isOpenEnded || newPhase == .finished else { return nil }
             switch newPhase {
             case .onBreak, .finished: return .success
             case .focus: return nil
             }
+        }
+        // A soft tick on each of the last 5 seconds before a break or the end of the session.
+        // Only when the number goes down by exactly one while the app is open, so coming
+        // back from the background never plays a burst of ticks. Follows the silent switch.
+        .onChange(of: countdownSecond) { old, new in
+            guard let old, let new, old - new == 1, (1...5).contains(new), scenePhase == .active else { return }
+            AudioServicesPlaySystemSound(1104)   // the system's keyboard "tock"
         }
         // Flexible's nudge: a light tap, only when it happens on time.
         .sensoryFeedback(.impact(weight: .light), trigger: viewModel.nudgeHapticCount)
@@ -64,20 +90,32 @@ struct PomodoroSessionView: View {
         }
         .alert("End this session?", isPresented: $viewModel.isConfirmingEnd) {
             Button("Keep going", role: .cancel) { }
-            Button("End session", role: .destructive) {
-                // Flexible has no last round, so ending it shows the completion screen.
-                if viewModel.isOpenEnded { viewModel.finish() } else { dismiss() }
-            }
+            // ✕ leaves without a summary in both styles. Flexible's summary is behind "Done".
+            Button("End session", role: .destructive) { dismiss() }
         } message: {
-            if viewModel.isOpenEnded {
-                Text("You'll see how long you focused. Your task stays on your list.")
-            } else {
-                Text("You'll stop this Pomodoro. Your task stays on your list.")
-            }
+            Text("You'll stop this Pomodoro. Your task stays on your list.")
+        }
+        // The timer keeps running behind it.
+        .sheet(isPresented: $isWritingDistraction) {
+            DistractionSheet(alreadySaved: viewModel.sessionDistractions) { viewModel.saveDistraction($0) }
+        }
+        .alert("Finish this session?", isPresented: $isConfirmingDone) {
+            Button("Keep going", role: .cancel) { }
+            Button("Finish") { viewModel.finish() }
+        } message: {
+            Text("You'll see how long you focused. Your task stays on your list.")
         }
     }
 
     // MARK: Parts
+
+    /// The whole seconds left in a focus round that ends by itself (into a break, or the
+    /// completion screen after the last round). nil otherwise: breaks don't tick, and
+    /// Flexible focus counts up with no end.
+    private var countdownSecond: Int? {
+        guard !viewModel.isOnBreak, viewModel.isActive, !viewModel.isCountingUp else { return nil }
+        return Int(viewModel.displayTime.rounded(.up))
+    }
 
     /// Shown during focus and breaks. The completion screen has its own "Done".
     private var closeButtonRow: some View {
@@ -131,23 +169,33 @@ struct PomodoroSessionView: View {
                 totalRounds: viewModel.totalRounds,
                 earnedBreak: viewModel.earnedBreak,
                 canTakeBreak: viewModel.canTakeBreak,
-                onTakeBreak: viewModel.isOpenEnded ? { viewModel.takeBreak() } : nil
+                onTakeBreak: viewModel.isOpenEnded ? { viewModel.takeBreak() } : nil,
+                onDone: viewModel.isOpenEnded ? { isConfirmingDone = true } : nil,
+                onGotDistracted: { isWritingDistraction = true }
             )
+            .transition(.opacity)
         case .onBreak:
             BreakView(
                 remaining: viewModel.displayTime,
                 progress: viewModel.progress,
                 isOver: viewModel.isBreakOver,
                 earnedBreak: viewModel.earnedBreak,
-                onBackToFocus: { viewModel.backToFocus() }
+                activity: BreakActivity.all[breakActivity],
+                onBackToFocus: { viewModel.backToFocus() },
+                onShowAnotherActivity: {
+                    withAnimation { breakActivity = BreakActivity.randomIndex(otherThan: breakActivity) }
+                }
             )
+            .transition(.opacity)
         case .finished:
-            SessionCompletePlaceholderView(
+            SessionCompleteView(
                 taskTitle: viewModel.taskTitle,
                 rounds: viewModel.completedRounds,
                 focusDuration: viewModel.focusedTime,
+                distractions: viewModel.sessionDistractions,
                 onDone: { dismiss() }
             )
+            .transition(.opacity)
         }
     }
 }

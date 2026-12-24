@@ -2,11 +2,11 @@
 //  FlexibleSetupView.swift
 //  Pomodoro feature
 //
-//  "Flexible Pomodoro — Focus as long as it flows." The Flexible start screen.
-//  Reema's style picker pushes this (instead of PomodoroSetupView) when the
-//  task's pomodoroStyle is .flexible. Like the Classic setup, the session opens
-//  full screen. Only the title (editable here) is saved on the task; the nudge choice
-//  lives here only.
+//  "Flexible Pomodoro: Focus as long as it flows." The Flexible start screen.
+//  The style picker opens it (instead of PomodoroSetupView) when the task's
+//  pomodoroStyle is .flexible. Like the Classic setup, the session opens full screen.
+//  Only the title is saved on the task. The nudge choice is kept in @State on purpose,
+//  so Flexible never adds fields to TaskItem or overwrites Classic's saved settings.
 //
 
 import SwiftUI
@@ -20,6 +20,7 @@ struct FlexibleSetupView: View {
     @State private var activeSession: PomodoroSessionViewModel?
 
     private static let nudgeOptions = [25, 50, 75, 90]
+    /// The "How it works" card: (bold line, gray line).
     private static let steps = [
         ("Start the timer.", "It counts up from 0:00."),
         ("Stop when your focus fades.", "No fixed end time."),

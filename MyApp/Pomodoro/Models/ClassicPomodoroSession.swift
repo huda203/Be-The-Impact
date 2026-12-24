@@ -24,7 +24,8 @@ struct ClassicPomodoroSession: Equatable, PomodoroSession {
     private(set) var phase: PomodoroPhase
     private(set) var clock: SessionClock
 
-    /// Starts a new session at round 1, or rebuilds one in any phase (used by previews).
+    /// Starts a new session at round 1. `phase` lets previews start in any phase;
+    /// the app always uses the default.
     init(
         focusMinutes: Int,
         breakMinutes: Int,
@@ -32,6 +33,7 @@ struct ClassicPomodoroSession: Equatable, PomodoroSession {
         phase: PomodoroPhase = .focus(round: 1),
         phaseStartedAt: Date
     ) {
+        // Guard against bad saved values: at least 1 minute of focus and 1 round.
         self.focusDuration = TimeInterval(max(focusMinutes, 1) * 60)
         self.breakDuration = TimeInterval(max(breakMinutes, 0) * 60)
         self.totalRounds = max(rounds, 1)
@@ -51,7 +53,7 @@ struct ClassicPomodoroSession: Equatable, PomodoroSession {
     var plannedRounds: Int? { totalRounds }
     var countsUp: Bool { false }
 
-    /// Focus rounds that have ended so far.
+    /// Worked out from the phase, so it can never get out of step with it.
     var completedRounds: Int {
         switch phase {
         case .focus(let round):   round - 1
@@ -64,7 +66,6 @@ struct ClassicPomodoroSession: Equatable, PomodoroSession {
     func displayTime(at now: Date) -> TimeInterval { clock.remaining(at: now) }
     func progress(at now: Date) -> Double { clock.progress(at: now) }
 
-    /// True when the break has run out and is waiting for "Back to focus".
     func isBreakOver(at now: Date) -> Bool {
         guard case .onBreak = phase else { return false }
         return clock.isOver(at: now)
@@ -74,7 +75,7 @@ struct ClassicPomodoroSession: Equatable, PomodoroSession {
     /// with ✕ skips the completion screen, so the planned total is the real one.
     func focusedTime(at now: Date) -> TimeInterval { focusDuration * Double(totalRounds) }
 
-    // Classic has fixed breaks and ends by itself after the last round.
+    // Not part of Classic: breaks are fixed, and the session ends by itself after the last round.
     func earnedBreak(at now: Date) -> TimeInterval? { nil }
     func canTakeBreak(at now: Date) -> Bool { false }
     mutating func takeBreak(at now: Date) { }
@@ -82,8 +83,7 @@ struct ClassicPomodoroSession: Equatable, PomodoroSession {
 
     // MARK: Moving between phases
 
-    /// Call whenever the time may have moved on (every tick, and when the app comes back).
-    /// Only a finished focus round can move the session forward.
+    /// Only a finished focus round moves the session forward; breaks wait for the user.
     mutating func update(at now: Date) {
         guard case .focus(let round) = phase, clock.isOver(at: now) else { return }
 

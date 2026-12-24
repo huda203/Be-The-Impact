@@ -11,6 +11,8 @@
 import Foundation
 
 struct SessionClock: Equatable {
+    // Elapsed time is clamped to 0…duration, so a clock read before it starts
+    // or long after it ends still gives sensible numbers.
     let startedAt: Date
     let duration: TimeInterval
 

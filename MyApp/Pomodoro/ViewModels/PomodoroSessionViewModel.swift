@@ -14,28 +14,40 @@
 
 import Foundation
 import Observation
+import SwiftData
 
 @MainActor
 @Observable
 final class PomodoroSessionViewModel: Identifiable {
     let id = UUID()
     let taskTitle: String
+    /// The task being worked on. Distractions are saved on it. nil in previews.
+    private let task: TaskItem?
 
+    /// The rules for this style. `any` because it can be Classic or Flexible.
     private(set) var session: any PomodoroSession
+    /// The moment the screen shows. Changing it is what makes every time-based value redraw.
     private(set) var now: Date
+    /// Shows the ✕ button's "End this session?" alert.
     var isConfirmingEnd = false
 
     /// Flexible only: when to nudge the user to take a break (nil = off).
     let nudgeAfter: TimeInterval?
     private(set) var isShowingNudge = false
-    /// Goes up by one each time the nudge haptic should play.
+    /// Goes up by one each time the nudge haptic should play (sensoryFeedback plays on change).
     private(set) var nudgeHapticCount = 0
+    /// The focus round already nudged, so each round is nudged only once.
     @ObservationIgnored private var nudgedRound: Int?
+
+    /// Distractions written during this session, oldest first, for the completion screen.
+    /// Each one is also saved on the task as a DistractionNote.
+    private(set) var sessionDistractions: [String] = []
 
     /// Starts a new Classic session for the task, from round 1.
     convenience init(task: TaskItem) {
         self.init(
             taskTitle: task.title,
+            task: task,
             session: ClassicPomodoroSession(
                 focusMinutes: task.focusMinutes,
                 breakMinutes: task.breakMinutes,
@@ -45,18 +57,21 @@ final class PomodoroSessionViewModel: Identifiable {
         )
     }
 
-    /// Starts a new Flexible session for the task. Nothing is saved on the task.
+    /// Starts a new Flexible session for the task. Its settings are not saved on the task.
     convenience init(flexibleTask task: TaskItem, nudgeMinutes: Int?) {
         self.init(
             taskTitle: task.title,
+            task: task,
             session: FlexiblePomodoroSession(nudgeMinutes: nudgeMinutes, startedAt: Date()),
             nudgeAfter: nudgeMinutes.map { TimeInterval($0 * 60) }
         )
     }
 
-    /// Wraps an existing session. Used by previews.
-    init(taskTitle: String, session: any PomodoroSession, nudgeAfter: TimeInterval? = nil) {
+    /// Wraps an existing session. The app uses the two inits above; previews call this
+    /// directly with no task, so nothing they do is saved.
+    init(taskTitle: String, task: TaskItem? = nil, session: any PomodoroSession, nudgeAfter: TimeInterval? = nil) {
         self.taskTitle = taskTitle
+        self.task = task
         self.session = session
         self.nudgeAfter = nudgeAfter
         self.now = Date()
@@ -64,6 +79,7 @@ final class PomodoroSessionViewModel: Identifiable {
     }
 
     // MARK: What the screens show
+    // All read at `now`, so they update together on every refresh.
 
     var phase: PomodoroPhase { session.phase }
     var displayTime: TimeInterval { session.displayTime(at: now) }
@@ -108,6 +124,8 @@ final class PomodoroSessionViewModel: Identifiable {
 
     // MARK: Time
 
+    /// Moves `now` to the current time and lets the session catch up
+    /// (Classic may move from focus to break here).
     func refresh() {
         now = Date()
         session.update(at: now)
@@ -143,7 +161,7 @@ final class PomodoroSessionViewModel: Identifiable {
 
     // MARK: Actions
 
-    /// Flexible: "Stop and take my break".
+    /// Flexible: "Take my break".
     func takeBreak() {
         session.takeBreak(at: Date())
         isShowingNudge = false
@@ -156,12 +174,12 @@ final class PomodoroSessionViewModel: Identifiable {
         refresh()
     }
 
-    /// The ✕ button. The screen ends the session only after the user confirms.
+    /// The ✕ button: asks first. The screen closes only after the user confirms.
     func requestEnd() {
         isConfirmingEnd = true
     }
 
-    /// Flexible: the user confirmed ending, so show the completion screen.
+    /// Flexible's "Done", after the user confirms: shows the completion screen.
     func finish() {
         session.finish(at: Date())
         isShowingNudge = false
@@ -171,18 +189,35 @@ final class PomodoroSessionViewModel: Identifiable {
     func dismissNudge() {
         isShowingNudge = false
     }
+
+    /// "I got distracted": saves the note on the task right away, so it is kept even if
+    /// the session is closed with ✕, and remembers it for this session's completion screen.
+    func saveDistraction(_ text: String) {
+        let note = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !note.isEmpty else { return }
+        if let task {
+            task.distractions.append(DistractionNote(text: note))
+            try? task.modelContext?.save()
+        }
+        sessionDistractions.append(note)
+    }
 }
 
 // MARK: - Previews
+// Used only by #Preview blocks, to start a screen at any moment of a session.
+// Keep them as long as the previews are kept.
 
 extension PomodoroSessionViewModel {
     /// A Classic session in any phase, `secondsIn` seconds after that phase began.
     static func preview(
         phase: PomodoroPhase,
         secondsIn: TimeInterval,
-        task: TaskItem = .samplePomodoro
+        task: TaskItem? = nil
     ) -> PomodoroSessionViewModel {
-        PomodoroSessionViewModel(
+        // Resolved here, not as a default argument: default arguments are evaluated
+        // outside the main actor, and `samplePomodoro` is main-actor isolated.
+        let task = task ?? .samplePomodoro
+        return PomodoroSessionViewModel(
             taskTitle: task.title,
             session: ClassicPomodoroSession(
                 focusMinutes: task.focusMinutes,
@@ -202,8 +237,9 @@ extension PomodoroSessionViewModel {
         breakFor: TimeInterval? = nil,
         refocusedFor: TimeInterval? = nil,
         nudgeMinutes: Int? = 50,
-        task: TaskItem = .samplePomodoro
+        task: TaskItem? = nil
     ) -> PomodoroSessionViewModel {
+        let task = task ?? .samplePomodoro
         var time = Date().addingTimeInterval(-(focusedFor + (breakFor ?? 0) + (refocusedFor ?? 0)))
         var session = FlexiblePomodoroSession(nudgeMinutes: nudgeMinutes, startedAt: time)
         if let breakFor {

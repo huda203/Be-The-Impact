@@ -2,16 +2,16 @@
 //  HourglassView.swift
 //  Pomodoro feature
 //
-//  Final hourglass. Drop-in replacement for the placeholder: same `init(progress:)`
-//  and `outline` (used for the frame and glass edge, so it still works on a DarkCard).
-//  `glass` is the color inside the glass: keep the default on light screens,
-//  and pass something faint like `.white.opacity(0.1)` on dark cards.
+//  The animated hourglass, and the "slot" system that lets one hourglass live
+//  across the focus, break and completion screens.
 //
-//  The main input is still `progress` (0 = start of the phase, 1 = time is up).
-//  Two optional inputs unlock the rest of the design:
-//    • isBreak:   when it changes, the glass flips (focus ↔ break).
-//    • isRunning: the falling stream and its grains show only while the timer runs.
-//  The timer logic still knows nothing about how this view is drawn.
+//  HourglassView only draws. Its inputs:
+//    • progress:  0 = start of the phase, 1 = time is up.
+//    • isBreak:   when it changes, the glass flips over (focus ↔ break).
+//    • isRunning: the falling stream and grains show only while the timer runs.
+//    • outline / glass: frame color and the color inside the glass
+//      (use a light outline and a faint glass on dark cards).
+//  The timer logic knows nothing about how it is drawn.
 //
 
 import SwiftUI
@@ -26,7 +26,9 @@ struct HourglassView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // What is drawn right now. Kept apart from the inputs so a flip can finish
-    // before the new phase's sand appears. (nil = not on screen yet: use the inputs.)
+    // before the new phase's sand appears. nil until the view first appears.
+    // settle: 0 right after a flip, 1 once the sand rests on the neck.
+    // flow: 1 while pouring, 0 when paused (fades the stream out).
     @State private var shownProgress: Double?
     @State private var shownBreak: Bool?
     @State private var rotation = 0.0
@@ -41,7 +43,7 @@ struct HourglassView: View {
         let shown = shownProgress ?? clamped
         let pouring = shown > 0.001 && shown < 0.999
 
-        // Redraws 60 times a second only while grains are falling.
+        // Redraws 60 times a second only while grains are falling; otherwise it is still.
         TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !isRunning || !pouring || reduceMotion)) { context in
             HourglassDrawing(progress: shown,
                              settle: settle,
@@ -69,6 +71,7 @@ struct HourglassView: View {
 
     // MARK: Following the timer
 
+    /// Moves the sand to match the timer's progress.
     private func follow(from old: Double, to new: Double) {
         // During a flip, or when a phase change is about to start one, the flip handles the sand.
         guard !isFlipping, isBreak == (shownBreak ?? isBreak) else { return }
@@ -76,11 +79,12 @@ struct HourglassView: View {
             // Reset within the same phase: show it right away, never rewind sand upwards.
             instantly { shownProgress = new }
         } else {
-            // Your timer ticks once a second; glide between ticks.
+            // The session redraws once a second, so glide over that second instead of jumping.
             withAnimation(reduceMotion ? nil : .linear(duration: 1)) { shownProgress = new }
         }
     }
 
+    /// Applies a change with no animation, even inside an animated update.
     private func instantly(_ change: () -> Void) {
         var t = Transaction()
         t.disablesAnimations = true
@@ -88,6 +92,9 @@ struct HourglassView: View {
     }
 
     // MARK: Flip
+    // The trick: turn the glass 180°, then in one frame turn it back to 0° and redraw the
+    // fallen sand as the new top sand. Posts, caps and shine are the same top and bottom,
+    // so that swap is invisible, and the sand keeps its colors (break colors = focus reversed).
 
     private func flip() {
         guard !isFlipping, isBreak != shownBreak else { return }
@@ -131,7 +138,7 @@ struct HourglassView: View {
     }
 }
 
-// MARK: - Colors (sampled from the Sketch design)
+// MARK: - Colors (from the Sketch design)
 
 private enum Sand {
     static func hex(_ v: UInt32) -> Color {
@@ -148,7 +155,9 @@ private enum Sand {
 
 // MARK: - Geometry (everything is drawn in a 100 × 140 design box)
 
-private enum G {
+// Plain numbers and paths with no UI state, so the `@Sendable` path builders below can use them
+// (marked nonisolated to avoid main-actor warnings).
+nonisolated private enum G {
     static let neck: CGFloat = 70, base: CGFloat = 126, top: CGFloat = 14
 
     static let glass: Path = {
@@ -315,6 +324,78 @@ private struct HourglassDrawing: View, Animatable {
     }
 }
 
+// MARK: - Shared hourglass across screens
+//
+// The focus, break and completion screens are separate views, so each would normally
+// create its own hourglass and the flip would never be seen. Instead, inside
+// PomodoroSessionView each screen only marks *where* its hourglass goes (HourglassSlot),
+// and the session draws ONE HourglassView over that spot. It stays alive when the
+// screen changes, so it can flip, glide to the break screen's corner, or fade into the
+// completion screen's check mark.
+//
+// Outside a session (previews, the setup screens) the slot just draws its own hourglass.
+
+struct HourglassSlot: View {
+    let progress: Double
+    var isBreak: Bool = false
+    var isRunning: Bool = true
+
+    @Environment(\.usesSharedHourglass) private var usesSharedHourglass
+
+    var body: some View {
+        if usesSharedHourglass {
+            // Invisible, same shape as the hourglass; only reports where it is.
+            Color.clear
+                .aspectRatio(100 / 140, contentMode: .fit)
+                .anchorPreference(key: HourglassSlotKey.self, value: .bounds) { $0 }
+                .accessibilityHidden(true)
+        } else {
+            HourglassView(progress: progress, isBreak: isBreak, isRunning: isRunning)
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// True inside a screen that draws one shared hourglass over the slot.
+    @Entry var usesSharedHourglass = false
+}
+
+/// Where the current screen's hourglass slot is.
+struct HourglassSlotKey: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+
+    // While one screen fades into the next, both may report a slot: the first one wins.
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
+extension View {
+    /// Draws one hourglass, kept alive across screen changes, over the hourglass
+    /// slot of whatever screen is inside. Hidden when that screen has no slot.
+    /// With `isFinished`, it shrinks and fades into the completion screen's slot (behind the check mark).
+    func sharedHourglass(progress: Double, isBreak: Bool, isRunning: Bool, isFinished: Bool = false) -> some View {
+        environment(\.usesSharedHourglass, true)
+            .overlayPreferenceValue(HourglassSlotKey.self) { anchor in
+                GeometryReader { geo in
+                    let rect = anchor.map { geo[$0] } ?? .zero
+                    // Always in the tree (never inside an `if`), so its flip state survives.
+                    HourglassView(progress: progress, isBreak: isBreak, isRunning: isRunning)
+                        .scaleEffect(isFinished ? 0.5 : 1)
+                        .opacity(isFinished ? 0 : 1)
+                        .frame(width: rect.width, height: rect.height)
+                        .position(x: rect.midX, y: rect.midY)
+                        // The focus and break screens can place the slot a little differently
+                        // (Flexible's are laid out differently), so glide there during the flip.
+                        .animation(.smooth(duration: 0.6), value: isBreak)
+                        // At the end of the session: glide to the check mark while shrinking and fading.
+                        .animation(.easeIn(duration: 0.45), value: isFinished)
+                        .opacity(anchor == nil ? 0 : 1)
+                }
+            }
+    }
+}
+
 // MARK: - Previews
 
 #Preview("Hourglass stages") {
@@ -351,7 +432,6 @@ private struct HourglassDrawing: View, Animatable {
                 .frame(height: 260)
                 .padding()
                 .task {
-                    // Advance once per second; the task is cancelled when the view disappears.
                     while !Task.isCancelled {
                         try? await Task.sleep(for: .seconds(1))
                         if progress >= 1 { isBreak.toggle(); progress = 0 } else { progress += 0.1 }

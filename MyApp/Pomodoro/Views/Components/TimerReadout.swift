@@ -2,7 +2,8 @@
 //  TimerReadout.swift
 //  Pomodoro feature
 //
-//  The big "18:20" under the hourglass. Used by focus and break screens.
+//  The big "18:20" under the hourglass, on the focus and break screens.
+//  VoiceOver reads it as words ("18 minutes 20 seconds left").
 //
 
 import SwiftUI
@@ -11,7 +12,8 @@ struct TimerReadout: View {
     let time: TimeInterval
     /// Added after the spoken time, e.g. "left" or "left in your break".
     var spokenSuffix: String = "left"
-    /// Flexible focus counts up: show whole seconds passed, so it starts at 0:00.
+    /// Flexible focus counts up. Rounded down so it shows whole seconds passed
+    /// (0:00, 0:01…); countdowns are left to TimeFormatting, which rounds up.
     var countsUp = false
 
     /// Grows with Dynamic Type, like a text style would.
