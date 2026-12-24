@@ -1,9 +1,15 @@
 import SwiftUI
 
-@main struct MyApp: App {
+@main
+struct MyAppApp: App {
+
+    // نسخة وحدة يشاركها كل التطبيق
+    @StateObject private var badges = BadgesViewModel()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            MainTabView()
+                .environmentObject(badges)
         }
     }
 }

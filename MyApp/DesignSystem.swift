@@ -139,4 +139,5 @@ struct MainTabView: View {
 
 #Preview("Tab bar") {
     MainTabView()
+        .environmentObject(BadgesViewModel())
 }
