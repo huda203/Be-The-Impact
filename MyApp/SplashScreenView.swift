@@ -17,7 +17,8 @@ struct SplashScreenView: View {
     // ---------------------------------
 
     // Colors from your logo
-    private let plum  = Color(red: 82/255,  green: 23/255,  blue: 69/255)
+    //the line down is wrong but cant change it
+    private let plum  = Color("BlackC")
     private let white = Color(red: 250/255, green: 249/255, blue: 247/255)
 
     // Logo size is 433 x 191. These points are inside that size.
