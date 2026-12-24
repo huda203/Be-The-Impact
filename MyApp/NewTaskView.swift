@@ -71,7 +71,12 @@ struct NewTaskView: View {
             
             Spacer()
 
-            PrimaryButton(title: "Next") { }
+            PrimaryButton(title: "Next") {
+                print("Start: \(viewModel.title), card \(viewModel.selectedIndex ?? 0)")
+            }
+            .disabled(!viewModel.canStart)
+            .opacity(viewModel.canStart ? 1 : 0.5)
+            
                 }
                 .padding()
         

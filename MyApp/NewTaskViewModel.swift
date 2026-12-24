@@ -11,4 +11,7 @@ import SwiftUI
 class NewTaskViewModel {
     var title: String = ""
     var selectedIndex: Int? = 0
+    var canStart: Bool {
+        !title.trimmingCharacters(in: .whitespaces).isEmpty
+    }
 }
