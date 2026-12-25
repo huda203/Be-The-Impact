@@ -27,9 +27,11 @@ struct FlexibleSetupView: View {
         ("Take the break you earned.", "1 min for every 5 min of focus.")
     ]
 
-    /// Vertical gaps between the parts of the screen, measured from the Sketch.
+    /// Vertical gaps between the parts of the screen. Top 8 and title → field 24
+    /// are shared by every screen from New task to the setups, so titles and fields line up.
     private enum Gap {
-        static let subtitleToTask: CGFloat = 40
+        static let top: CGFloat = 8
+        static let titleToTask: CGFloat = 24
         static let taskToHowItWorks: CGFloat = 52
         static let labelToCard: CGFloat = 12
         static let cardToNudge: CGFloat = 24
@@ -40,9 +42,10 @@ struct FlexibleSetupView: View {
             VStack(alignment: .leading, spacing: 0) {
                 header
                 taskTitle
-                    .padding(.top, Gap.subtitleToTask)
+                    .padding(.top, Gap.titleToTask)
                 Text("HOW IT WORKS")
-                    .font(.footnote.weight(.semibold))
+                    .font(.caption.weight(.semibold))
+                    .tracking(1.5)
                     .foregroundStyle(Color.appGray)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, Gap.taskToHowItWorks)
@@ -52,10 +55,11 @@ struct FlexibleSetupView: View {
                     .padding(.top, Gap.cardToNudge)
             }
             .padding(.horizontal)
-            .padding(.top, 20)
+            .padding(.top, Gap.top)
             .padding(.bottom)
         }
-        // Same placement as the Classic setup, so the button lines up with the session screens.
+        // Inside a tab, 12 above the tab bar. That lines it up with the session's buttons, which sit
+        // 60 above the screen bottom because the session covers the tab bar.
         .safeAreaInset(edge: .bottom) {
             PrimaryButton(title: "Start focusing") {
                 activeSession = PomodoroSessionViewModel(flexibleTask: task, nudgeMinutes: nudgeMinutes)
@@ -64,7 +68,7 @@ struct FlexibleSetupView: View {
             .opacity(canStart ? 1 : 0.4)
             .padding(.horizontal)
             .padding(.top, 8)
-            .padding(.bottom, 60)
+            .padding(.bottom, 12)
             .background(Color.appBackground)
         }
         .background(Color.appBackground)
@@ -76,29 +80,20 @@ struct FlexibleSetupView: View {
 
     // MARK: Parts
 
+    // No subtitle, like the Classic setup and the style picker ("Focus as long as it flows."
+    // is already on the style picker's Flexible card).
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Flexible Pomodoro")
-                .font(.title2.bold())
-                .foregroundStyle(Color.appInk)
-                .accessibilityAddTraits(.isHeader)
-            Text("Focus as long as it flows.")
-                .font(.subheadline)
-                .foregroundStyle(Color.appGray)
-        }
+        Text("Flexible Pomodoro")
+            .font(.title2.bold())
+            .foregroundStyle(Color.appInk)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    /// The task's title, editable. "Math revision" is only the placeholder.
+    /// The task's name, typed on New task. Shown here so the user knows what they're starting.
     private var taskTitle: some View {
-        PomodoroRowCard {
-            TextField("Math revision", text: $task.title)
-                .font(.body)
-                .submitLabel(.done)
-                .padding(.vertical, 3)   // about 54 pt tall, like the Sketch field
-                .accessibilityLabel("Task")
-        }
+        TaskNameRow(title: task.title)
     }
-
+    
     /// "Start focusing" needs a title.
     private var canStart: Bool { !task.title.trimmingCharacters(in: .whitespaces).isEmpty }
 

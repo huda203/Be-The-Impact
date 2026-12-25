@@ -3,7 +3,7 @@
 //  Pomodoro feature
 //
 //  Backs Classic's "How long can you focus?" screen: the duration cards (presets),
-//  the number of rounds, the editable title, and starting the session.
+//  the number of rounds, the task's name, and starting the session.
 //  The choices are saved on the TaskItem, so the screen opens with them next time.
 //
 
@@ -33,11 +33,8 @@ final class PomodoroSetupViewModel {
         self.rounds = min(max(task.rounds, roundsRange.lowerBound), roundsRange.upperBound)
     }
 
-    /// Editable on the setup screen. Writes straight to the task, so the new title is kept.
-    var taskTitle: String {
-        get { task.title }
-        set { task.title = newValue }
-    }
+    /// Shown read-only: the name is typed on the New task screen.
+    var taskTitle: String { task.title }
 
     /// "Start focusing" needs a title.
     var canStart: Bool { !task.title.trimmingCharacters(in: .whitespaces).isEmpty }

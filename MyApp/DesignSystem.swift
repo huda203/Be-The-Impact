@@ -5,6 +5,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 // MARK: - Colors
 // Temporary system colors. When the team picks the final colors,
@@ -99,7 +100,12 @@ struct MainTabView: View {
     var body: some View {
         TabView {
             Tab("Home", systemImage: "house.fill") {
-                Text("Home")            // replace with HomeView()
+                // Each tab has its own NavigationStack, so screens open inside the tab
+                // and the tab bar stays underneath (Apple's HIG).
+                // TEMPORARY: the New task flow stands in until HomeView() is ready.
+                NavigationStack {
+                    NewTaskFlow()
+                }
             }
             Tab("Tasks", systemImage: "list.clipboard") {
                 Text("Tasks")
@@ -139,5 +145,5 @@ struct MainTabView: View {
 
 #Preview("Tab bar") {
     MainTabView()
-        .environmentObject(BadgesViewModel())
+        .modelContainer(previewContainer)   // the Home tab's flow saves a task
 }
