@@ -5,10 +5,8 @@ import SwiftData
 struct MyAppApp: App {
     var body: some Scene {
         WindowGroup {
-            // TESTING: opens the New task → style picker → Pomodoro flow.
-            // Switch back to MainTabView() when the Home and tab screens are ready.
+            // Splash, then the tab bar (MainTabView).
             ContentView()
-                .environmentObject(badges)
         }
         .modelContainer(for: [TaskItem.self, Badge.self])
     }

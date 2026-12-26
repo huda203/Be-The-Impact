@@ -111,7 +111,7 @@ struct MainTabView: View {
                 Text("Tasks")
             }
             Tab("Badges", systemImage: "trophy") {
-                Text("Badges")          // replace with BadgesView()
+                NavigationStack { BadgesView() }
             }
             
         }
