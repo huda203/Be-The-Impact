@@ -5,6 +5,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 // MARK: - Colors
 // Temporary system colors. When the team picks the final colors,
@@ -139,5 +140,5 @@ struct MainTabView: View {
 
 #Preview("Tab bar") {
     MainTabView()
-        .environmentObject(BadgesViewModel())
+        .modelContainer(previewContainer)
 }
