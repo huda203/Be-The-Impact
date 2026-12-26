@@ -5,7 +5,8 @@ import SwiftData
 struct MyAppApp: App {
     var body: some Scene {
         WindowGroup {
-            MainTabView()
+            // Splash, then the tab bar (MainTabView).
+            ContentView()
         }
         .modelContainer(for: [TaskItem.self, Badge.self])
     }

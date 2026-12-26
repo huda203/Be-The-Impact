@@ -5,7 +5,6 @@ private enum FocusScreenColors {
     static let background   = Color.appBackground
     static let periwinkle   = Color.appAccent
     static let ink          = Color.appInk
-    static let plum         = Color("DarkPlum")
     static let lavenderGrey = Color.appGray
 }
 
@@ -42,73 +41,55 @@ enum FocusStyle: String, CaseIterable, Identifiable {
 // MARK: - Screen 3
 struct FocusStyleView: View {
 
-    @State private var taskName = ""
     @State private var selected: FocusStyle = .pomodoro
 
-    /// The name typed on the New task screen, so the user doesn't type it again.
+    /// The name typed on the New task screen. Shown read-only here.
     var initialTaskName = ""
 
-    /// Set to false if your ContentView already has a tab bar
-    var showsTabBar = true
+    /// Kept for when the floating tab bar comes back; it's commented out for now,
+    /// so the screen doesn't reserve space for it.
+    var showsTabBar = false
 
     /// Called when the user taps Next
     var onNext: (String, FocusStyle) -> Void = { _, _ in }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            FocusScreenColors.background
-                .ignoresSafeArea()
-
+        // Scrolls at large text sizes instead of cutting off the cards.
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
                 taskField
                 cards
-                Spacer(minLength: 16)
-                nextButton
             }
             .padding(.horizontal)
-            .padding(.top, 8)
-            .padding(.bottom, showsTabBar ? 96 : 24)
-
-          /*  if showsTabBar {
-                FloatingTabBar()
-                    .padding(.bottom, 8)
-            }*/
+            .padding(.top, 8)          // same top spacing as every screen in the flow
+            .padding(.bottom)
         }
-        .onAppear {
-            if taskName.isEmpty { taskName = initialTaskName }
+        // Inside a tab, 12 above the tab bar. That lines it up with the session's buttons, which sit
+        // 60 above the screen bottom because the session covers the tab bar.
+        .safeAreaInset(edge: .bottom) {
+            nextButton
+                .padding(.horizontal)
+                .padding(.top, 8)
+                .padding(.bottom, 12)
+                .background(FocusScreenColors.background)
         }
+        .background(FocusScreenColors.background)
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    // Title + subtitle
+    // Title
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("How do you want to focus?")
-                .font(.title2.bold())
-                .foregroundStyle(FocusScreenColors.ink)
-                .accessibilityAddTraits(.isHeader)
-
-            /*Text("Pick the style that suits you today.")
-                .font(.subheadline)
-                .foregroundStyle(FocusScreenColors.lavenderGrey)*/
-        }
-        .padding(.bottom, 24)
+        Text("How do you want to focus?")
+            .font(.title2.bold())
+            .foregroundStyle(FocusScreenColors.ink)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.bottom, 24)
     }
 
-    // Task name field
+    // The task's name from New task, shown read-only (the same row as on the setup screens).
     private var taskField: some View {
-        TextField("Math revision", text: $taskName)
-            .font(.body)
-            .submitLabel(.done)
-            .accessibilityLabel("Task")
-            .padding(.horizontal, 16)
-            .frame(minHeight: 56)
-            .background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(Color.black.opacity(0.08), lineWidth: 1)
-            )
+        TaskNameRow(title: initialTaskName)
             .padding(.bottom, 24)
     }
 
@@ -128,7 +109,7 @@ struct FocusStyleView: View {
     // Next button
     private var nextButton: some View {
         PrimaryButton(title: "Next") {
-            onNext(taskName, selected)
+            onNext(initialTaskName, selected)
         }
     }
 }
@@ -141,6 +122,8 @@ struct FocusStyleCard: View {
     let action: () -> Void
 
     var body: some View {
+        // Same corners, white and border as the other light cards (PomodoroRowCard, LightCard).
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         Button(action: action) {
             HStack(alignment: .center, spacing: 16) {
                 iconTile
@@ -161,15 +144,13 @@ struct FocusStyleCard: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 24)
             .frame(maxWidth: .infinity, minHeight: 150, alignment: .leading)
-            .background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(Color(.systemBackground), in: shape)
             .overlay(
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .stroke(
-                        isSelected ? FocusScreenColors.periwinkle
-                                   : FocusScreenColors.lavenderGrey.opacity(0.7),
-                        lineWidth: isSelected ? 3 : 1
-                    )
+                shape.strokeBorder(
+                    isSelected ? FocusScreenColors.periwinkle
+                               : FocusScreenColors.lavenderGrey.opacity(0.2),
+                    lineWidth: isSelected ? 2.5 : 1   // same selected outline as the duration cards
+                )
             )
             .overlay(alignment: .topTrailing) {
                 selectionMark
@@ -215,45 +196,10 @@ struct FocusStyleCard: View {
     }
 }
 
-// MARK: - Floating tab bar (Home / Tasks / Badges)
-/*struct FloatingTabBar: View {
-
-    var selectedIndex = 0
-
-    private let items: [(title: String, symbol: String)] = [
-        ("Home", "house.fill"),
-        ("Tasks", "list.clipboard"),
-        ("Badges", "trophy")
-    ]
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(0..<items.count, id: \.self) { i in
-                VStack(spacing: 4) {
-                    Image(systemName: items[i].symbol)
-                        .font(.system(size: 22))
-                    Text(items[i].title)
-                        .font(.system(size: 11, weight: .semibold))
-                }
-                .foregroundStyle(i == selectedIndex ? FocusScreenColors.plum
-                                                    : FocusScreenColors.ink)
-                .frame(maxWidth: .infinity)
-                .frame(height: 56)
-                .background(
-                    Capsule()
-                        .fill(i == selectedIndex ? Color.gray.opacity(0.18) : Color.clear)
-                )
-            }
-        }
-        .padding(6)
-        .frame(width: 350)
-        .background(Capsule().fill(Color.white))
-        .shadow(color: Color.black.opacity(0.12), radius: 12, x: 0, y: 4)
-    }
-}*/
+// The floating tab bar was removed: the app's real tab bar is MainTabView in DesignSystem.
 
 #Preview {
     NavigationStack {
-        FocusStyleView()
+        FocusStyleView(initialTaskName: "Math revision")
     }
 }

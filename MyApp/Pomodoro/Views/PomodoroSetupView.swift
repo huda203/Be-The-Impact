@@ -4,7 +4,7 @@
 //
 //  "How long can you focus?": the Classic Pomodoro setup screen.
 //  The style picker opens it with the TaskItem (FlexibleSetupView for Flexible tasks).
-//  Editable title, a carousel of duration cards, a rounds stepper, "Start focusing".
+//  The task's name (read-only), a carousel of duration cards, a rounds stepper, "Start focusing".
 //  The session opens full screen, so the focus screen has ✕ instead of a back button.
 //
 
@@ -19,12 +19,14 @@ struct PomodoroSetupView: View {
     @ScaledMetric(relativeTo: .body) private var cardWidth: CGFloat = 220
     @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 300
 
-    /// Vertical gaps between the parts of the screen, measured from the Sketch.
+    /// Vertical gaps. Top 8 and title → name 24 are shared by every screen from New task
+    /// to the setups, so titles line up. The middle spaces stretch to fill the page;
+    /// `minimum` is the smallest they get before the screen scrolls instead.
     private enum Gap {
-        static let subtitleToTask: CGFloat = 24   // was 44
-        static let taskToCards: CGFloat = 32      // was 60
+        static let top: CGFloat = 8
+        static let titleToTask: CGFloat = 24
         static let cardsToDots: CGFloat = 12
-        static let dotsToRounds: CGFloat = 16     // was 22
+        static let minimum: CGFloat = 24
     }
 
     init(task: TaskItem) {
@@ -32,30 +34,14 @@ struct PomodoroSetupView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                taskTitle
-                    .padding(.top, Gap.subtitleToTask)
-                presetCarousel
-                    .padding(.top, Gap.taskToCards)
-                RoundsStepper(
-                    rounds: viewModel.rounds,
-                    totalText: viewModel.totalText,
-                    canDecrement: viewModel.canRemoveRound,
-                    canIncrement: viewModel.canAddRound,
-                    onDecrement: { viewModel.removeRound() },
-                    onIncrement: { viewModel.addRound() }
-                )
-                .padding(.top, Gap.dotsToRounds)
-            }
-            .padding(.horizontal)
-            .padding(.top, 20)
-            .padding(.bottom)
+        // Spread out to fill the page; if it doesn't fit (small phone, very large text),
+        // the same content scrolls with the minimum gaps instead of being squeezed.
+        ViewThatFits(in: .vertical) {
+            content(spreadOut: true)
+            ScrollView { content(spreadOut: false) }
         }
-        // Pinned to the bottom with the same padding as the session screens,
-        // so "Start focusing" and "I got distracted" sit on the same line
-        // and the button doesn't jump when the session opens.
+        // Inside a tab, 12 above the tab bar. That lines it up with the session's buttons, which sit
+        // 60 above the screen bottom because the session covers the tab bar.
         .safeAreaInset(edge: .bottom) {
             PrimaryButton(title: "Start focusing") {
                 activeSession = viewModel.startSession()
@@ -64,7 +50,7 @@ struct PomodoroSetupView: View {
             .opacity(viewModel.canStart ? 1 : 0.4)
             .padding(.horizontal)
             .padding(.top, 8)
-            .padding(.bottom, 60)
+            .padding(.bottom, 12)
             .background(Color.appBackground)
         }
         .background(Color.appBackground)
@@ -76,30 +62,54 @@ struct PomodoroSetupView: View {
 
     // MARK: Parts
 
+    /// Title and name at the top; the cards in the middle of the space below them, with equal
+    /// space above and below; the Rounds row just above "Start focusing".
+    private func content(spreadOut: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            taskTitle
+                .padding(.top, Gap.titleToTask)
+
+            middleSpace(spreadOut)
+            presetCarousel
+            middleSpace(spreadOut)
+
+            RoundsStepper(
+                rounds: viewModel.rounds,
+                totalText: viewModel.totalText,
+                canDecrement: viewModel.canRemoveRound,
+                canIncrement: viewModel.canAddRound,
+                onDecrement: { viewModel.removeRound() },
+                onIncrement: { viewModel.addRound() }
+            )
+        }
+        .padding(.horizontal)
+        .padding(.top, Gap.top)
+        .padding(.bottom)
+    }
+
+    /// A stretching space when spread out, a fixed minimum gap when scrolling.
+    @ViewBuilder
+    private func middleSpace(_ spreadOut: Bool) -> some View {
+        if spreadOut {
+            Spacer(minLength: Gap.minimum)
+        } else {
+            Color.clear.frame(height: Gap.minimum)
+        }
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("How long can you focus?")
                 .font(.title2.bold())
                 .foregroundStyle(Color.appInk)
                 .accessibilityAddTraits(.isHeader)
-                //.padding(.bottom, 30)
-                .padding(.top, -10)
-
-          /*  Text("Choose the time that fits your energy today.")
-                .font(.subheadline)
-                .foregroundStyle(Color.appGray)*/
         }
     }
 
-    /// The task's title, editable. "Math revision" is only the placeholder.
+    /// The task's name, typed on New task. Shown here so the user knows what they're starting.
     private var taskTitle: some View {
-        PomodoroRowCard {
-            TextField("Math revision", text: $viewModel.taskTitle)
-                .font(.body)
-                .submitLabel(.done)
-                .padding(.vertical, 3)   // about 54 pt tall, like the Sketch field
-                .accessibilityLabel("Task")
-        }
+        TaskNameRow(title: viewModel.taskTitle)
     }
 
     /// Swipe or tap a card to pick it; the centered card is the selected one.
@@ -259,16 +269,15 @@ private struct RoundsStepper: View {
 }
 
 #Preview("Setup") {
-    // Empty title, so the box shows its gray "Math revision" placeholder.
     NavigationStack {
-        PomodoroSetupView(task: TaskItem(title: "", technique: .pomodoro, pomodoroStyle: .classic))
+        PomodoroSetupView(task: TaskItem(title: "Math revision", technique: .pomodoro, pomodoroStyle: .classic))
     }
     .modelContainer(previewContainer)
 }
 
 #Preview("Setup – large text") {
     NavigationStack {
-        PomodoroSetupView(task: TaskItem(title: "", technique: .pomodoro, pomodoroStyle: .classic))
+        PomodoroSetupView(task: TaskItem(title: "Math revision", technique: .pomodoro, pomodoroStyle: .classic))
     }
     .modelContainer(previewContainer)
     .environment(\.dynamicTypeSize, .accessibility2)
