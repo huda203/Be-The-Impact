@@ -4,59 +4,56 @@
 //
 //  Created by Raghad AlMutairi on 14/07/1448 AH.
 //
-import SwiftUI
-import Combine
+import Foundation
+import SwiftData
 
-// أنواع البادجز: كل نوع له رقم يعدّ عليه
-enum BadgeKind {
-    case tasks, streak, focus, early, weekGoals
-}
+struct BadgesViewModel {
 
-// شكل البادج الواحد
-struct BadgeItem: Identifiable {
-    let id = UUID()
-    let name: String
-    let required: Int      // الرقم المطلوب عشان ينفتح
-    let kind: BadgeKind
-}
-
-class BadgesViewModel: ObservableObject {
-
-    // الأرقام اللي تتغير
-    @Published var tasksDone = 0
-    @Published var streakDays = 0
-    @Published var focusMinutes = 0
-    @Published var earlyTasks = 0
-    @Published var weeksCompleted = 0
-
-    // قائمة البادجز
-    let badges = [
-        BadgeItem(name: "First step", required: 1, kind: .tasks),
-        BadgeItem(name: "3-Day streak", required: 3, kind: .streak),
-        BadgeItem(name: "Focus for 3h", required: 180, kind: .focus),
-        BadgeItem(name: "Early bird", required: 1, kind: .early),
-        BadgeItem(name: "Task master", required: 10, kind: .tasks),
-        BadgeItem(name: "Week star", required: 1, kind: .weekGoals)
+    // البادجز الستة بترتيب التصميم (الاسم، الأيقونة)
+    let defaultBadges = [
+        ("First step", "star.fill"),
+        ("3-Day streak", "flame.fill"),
+        ("Focus for 3h", "hourglass"),
+        ("Early bird", "sunrise.fill"),
+        ("Task master", "checkmark.seal.fill"),
+        ("Week star", "calendar")
     ]
 
-    // الرقم الحالي لهذا البادج
-    func current(for badge: BadgeItem) -> Int {
-        switch badge.kind {
-        case .tasks: return tasksDone
-        case .streak: return streakDays
-        case .focus: return focusMinutes
-        case .early: return earlyTasks
-        case .weekGoals: return weeksCompleted
+    // أول مرة: لو ما فيه بادجز محفوظة، نضيف الستة
+    func addDefaultsIfNeeded(badges: [Badge], context: ModelContext) {
+        if !badges.isEmpty { return }
+        for item in defaultBadges {
+            context.insert(Badge(title: item.0, iconName: item.1))
         }
     }
 
-    // هل انفتح؟
-    func isUnlocked(_ badge: BadgeItem) -> Bool {
-        return current(for: badge) >= badge.required
+    // نرتب البادجز زي التصميم
+    func sorted(_ badges: [Badge]) -> [Badge] {
+        badges.sorted { first, second in
+            position(of: first) < position(of: second)
+        }
     }
 
-    // دالة تناديها زميلاتك لما تنتهي مهمة
-    func taskCompleted() {
-        tasksDone += 1
+    private func position(of badge: Badge) -> Int {
+        defaultBadges.firstIndex { $0.0 == badge.title } ?? 99
+    }
+
+    // نفتح البادج حسب المهام المنتهية
+    func update(badges: [Badge], tasks: [TaskItem]) {
+        let doneTasks = tasks.filter { $0.isDone }
+
+        // دقايق التركيز = (دقايق الجولة × عدد الجولات) لكل مهمة بومودورو منتهية
+        let focusMinutes = doneTasks
+            .filter { $0.technique == .pomodoro }
+            .reduce(0) { $0 + $1.focusMinutes * $1.rounds }
+
+        for badge in badges {
+            switch badge.title {
+            case "First step":   badge.isUnlocked = doneTasks.count >= 1
+            case "Task master":  badge.isUnlocked = doneTasks.count >= 10
+            case "Focus for 3h": badge.isUnlocked = focusMinutes >= 180
+            default: break
+            }
+        }
     }
 }
