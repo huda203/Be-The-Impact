@@ -5,60 +5,38 @@
 //  Created by Raghad AlMutairi on 14/07/1448 AH.
 //
 import SwiftUI
-
-// مهمة بومودورو
-struct MyPomodoroItem: Identifiable {
-    let id = UUID()
-    let name: String
-    let focusMinutes: Int
-    let breakMinutes: Int
-    let roundsDone: Int
-    let roundsTotal: Int
-}
-
-// مهمة تقسيم
-struct MyBreakdownItem: Identifiable {
-    let id = UUID()
-    let name: String
-    let stepsDone: Int
-    let stepsTotal: Int
-}
+import SwiftData
 
 struct MyTasksView: View {
 
     // 0 = Pomodoro ، 1 = Breaking down
     @State private var selectedTab = 0
+    @State private var showNewTask = false
 
-    // هل نفتح شاشة زميلاتك؟
-    @State private var showTechnique = false
+    // كل المهام المحفوظة، الأحدث أول
+    @Query(sort: \TaskItem.createdAt, order: .reverse) private var tasks: [TaskItem]
 
-    // بيانات تجريبية (حطي [] عشان تشوفين الحالة الفاضية)
-    @State private var pomodoroTasks = [
-        MyPomodoroItem(name: "Math revision", focusMinutes: 25, breakMinutes: 5, roundsDone: 2, roundsTotal: 4),
-        MyPomodoroItem(name: "Read chapter 3", focusMinutes: 25, breakMinutes: 5, roundsDone: 0, roundsTotal: 3)
-    ]
+    var pomodoroTasks: [TaskItem] {
+        tasks.filter { $0.technique == .pomodoro }
+    }
 
-    @State private var breakdownTasks = [
-        MyBreakdownItem(name: "Clean my room", stepsDone: 2, stepsTotal: 4),
-        MyBreakdownItem(name: "Brush my teeth", stepsDone: 3, stepsTotal: 3)
-    ]
+    var breakdownTasks: [TaskItem] {
+        tasks.filter { $0.technique == .breakdown }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
 
-            // العنوان
             Text("My Tasks")
                 .font(.largeTitle.bold())
                 .foregroundStyle(Color.appInk)
 
-            // التبديل بين القسمين
             Picker("", selection: $selectedTab) {
                 Text("Pomodoro").tag(0)
                 Text("Breaking down").tag(1)
             }
             .pickerStyle(.segmented)
 
-            // الكروت أو الحالة الفاضية
             ScrollView {
                 VStack(spacing: 16) {
                     if selectedTab == 0 {
@@ -85,17 +63,16 @@ struct MyTasksView: View {
                 }
             }
 
-            // الزر الرئيسي من الـ DesignSystem
-            PrimaryButton(title: selectedTab == 0 ? "+ New Pomodoro task" : "Break down a task") {
-                showTechnique = true
+            PrimaryButton(title: "+ New task") {
+                showNewTask = true
             }
         }
         .padding(.horizontal, 24)
         .padding(.top, 16)
         .background(Color.appBackground.ignoresSafeArea())
-        // مؤقت: نبدله بشاشة زميلتك لما تجهز
-        .sheet(isPresented: $showTechnique) {
-            Text("Coming soon")
+        // يفتح شاشة "What do you want to start?" حق زميلاتك
+        .sheet(isPresented: $showNewTask) {
+            ContentView()
         }
     }
 
@@ -122,11 +99,11 @@ struct MyTasksView: View {
     }
 
     // كرت بومودورو
-    func pomodoroCard(_ task: MyPomodoroItem) -> some View {
+    func pomodoroCard(_ task: TaskItem) -> some View {
         LightCard {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(task.name)
+                    Text(task.title)
                         .font(.headline)
                     Text("\(task.focusMinutes) min focus · \(task.breakMinutes) min break")
                         .font(.footnote)
@@ -135,40 +112,38 @@ struct MyTasksView: View {
 
                 Spacer()
 
-                Text("\(task.roundsDone) / \(task.roundsTotal)")
+                Text("\(task.rounds) rounds")
                     .font(.footnote.bold())
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(Color.appGray, in: Capsule())
 
-                Button {
-                    // لاحقًا: يبدأ الجلسة
-                } label: {
-                    Image(systemName: "play.fill")
-                        .foregroundStyle(Color.appBackground)
-                        .frame(width: 40, height: 40)
-                        .background(Color.appInk, in: Circle())
-                }
+                Image(systemName: task.isDone ? "checkmark.circle.fill" : "play.circle.fill")
+                    .font(.title)
+                    .foregroundStyle(Color.appInk)
             }
         }
     }
 
     // كرت تقسيم المهام
-    func breakdownCard(_ task: MyBreakdownItem) -> some View {
-        LightCard {
+    func breakdownCard(_ task: TaskItem) -> some View {
+        let stepsDone = task.steps.filter { $0.isDone }.count
+        let stepsTotal = task.steps.count
+
+        return LightCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text(task.name)
+                    Text(task.title)
                         .font(.headline)
                     Spacer()
                     Image(systemName: "sparkles")
                         .foregroundStyle(Color.appAccent)
                 }
 
-                ProgressView(value: Double(task.stepsDone), total: Double(task.stepsTotal))
+                ProgressView(value: Double(stepsDone), total: Double(max(stepsTotal, 1)))
                     .tint(Color.appInk)
 
-                Text("\(task.stepsDone) of \(task.stepsTotal) steps")
+                Text("\(stepsDone) of \(stepsTotal) steps")
                     .font(.footnote.bold())
                     .foregroundStyle(.secondary)
             }
@@ -178,4 +153,5 @@ struct MyTasksView: View {
 
 #Preview {
     MyTasksView()
+        .modelContainer(previewContainer)
 }
