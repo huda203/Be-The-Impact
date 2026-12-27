@@ -11,7 +11,6 @@ struct MyTasksView: View {
 
     // 0 = Pomodoro ، 1 = Breaking down
     @State private var selectedTab = 0
-    @State private var showNewTask = false
 
     // كل المهام المحفوظة، الأحدث أول
     @Query(sort: \TaskItem.createdAt, order: .reverse) private var tasks: [TaskItem]
@@ -62,18 +61,11 @@ struct MyTasksView: View {
                     }
                 }
             }
-
-            PrimaryButton(title: "+ New task") {
-                showNewTask = true
-            }
         }
         .padding(.horizontal, 24)
         .padding(.top, 16)
         .background(Color.appBackground.ignoresSafeArea())
-        // يفتح شاشة "What do you want to start?" حق زميلاتك
-        .sheet(isPresented: $showNewTask) {
-            ContentView()
-        }
+     
     }
 
     // الحالة الفاضية
