@@ -14,7 +14,10 @@ import SwiftData
 struct PomodoroSetupView: View {
     @State private var viewModel: PomodoroSetupViewModel
     @State private var activeSession: PomodoroSessionViewModel?
+    /// The task is saved when the session starts (not on the style screen).
     @Environment(\.modelContext) private var modelContext
+    /// Passed into the session, so ✕ and Done can go back to New task.
+    @Environment(\.backToHome) private var backToHome
 
     /// Duration card size from the Sketch (220 × 300). Grows with Dynamic Type.
     @ScaledMetric(relativeTo: .body) private var cardWidth: CGFloat = 220
@@ -58,6 +61,7 @@ struct PomodoroSetupView: View {
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(item: $activeSession) { session in
             PomodoroSessionView(viewModel: session)
+                .environment(\.backToHome, backToHome)
         }
     }
 

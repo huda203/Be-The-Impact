@@ -5,20 +5,25 @@
 //  "Flexible Pomodoro: Focus as long as it flows." The Flexible start screen.
 //  The style picker opens it (instead of PomodoroSetupView) when the task's
 //  pomodoroStyle is .flexible. Like the Classic setup, the session opens full screen.
-//  Only the title is saved on the task. The nudge choice is kept in @State on purpose,
-//  so Flexible never adds fields to TaskItem or overwrites Classic's saved settings.
+//  The task is saved when "Start focusing" is tapped. The nudge choice is kept in @State,
+//  so it never overwrites Classic's saved settings (a session left early saves it with
+//  its progress, so ▶ on My Tasks continues with the same nudge).
 //
 
 import SwiftUI
 import SwiftData
 
 struct FlexibleSetupView: View {
-    @Bindable var task: TaskItem
+    /// Read-only here: the name is typed on New task.
+    let task: TaskItem
 
     /// Minutes before the gentle nudge. nil = Off.
     @State private var nudgeMinutes: Int? = 50
     @State private var activeSession: PomodoroSessionViewModel?
+    /// The task is saved when the session starts (not on the style screen).
     @Environment(\.modelContext) private var modelContext
+    /// Passed into the session, so ✕ and Done can go back to New task.
+    @Environment(\.backToHome) private var backToHome
 
     private static let nudgeOptions = [25, 50, 75, 90]
     /// The "How it works" card: (bold line, gray line).
@@ -66,7 +71,6 @@ struct FlexibleSetupView: View {
                 modelContext.insert(task)   // saved only once the session starts
                 activeSession = PomodoroSessionViewModel(flexibleTask: task, nudgeMinutes: nudgeMinutes)
             }
-            
             .disabled(!canStart)
             .opacity(canStart ? 1 : 0.4)
             .padding(.horizontal)
@@ -78,6 +82,7 @@ struct FlexibleSetupView: View {
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(item: $activeSession) { session in
             PomodoroSessionView(viewModel: session)
+                .environment(\.backToHome, backToHome)
         }
     }
 
@@ -96,7 +101,7 @@ struct FlexibleSetupView: View {
     private var taskTitle: some View {
         TaskNameRow(title: task.title)
     }
-    
+
     /// "Start focusing" needs a title.
     private var canStart: Bool { !task.title.trimmingCharacters(in: .whitespaces).isEmpty }
 
@@ -161,16 +166,15 @@ struct FlexibleSetupView: View {
 }
 
 #Preview("Flexible setup") {
-    // Empty title, so the box shows its gray "Math revision" placeholder.
     NavigationStack {
-        FlexibleSetupView(task: TaskItem(title: "", technique: .pomodoro, pomodoroStyle: .flexible))
+        FlexibleSetupView(task: TaskItem(title: "Math revision", technique: .pomodoro, pomodoroStyle: .flexible))
     }
     .modelContainer(previewContainer)
 }
 
 #Preview("Flexible setup – large text") {
     NavigationStack {
-        FlexibleSetupView(task: TaskItem(title: "", technique: .pomodoro, pomodoroStyle: .flexible))
+        FlexibleSetupView(task: TaskItem(title: "Math revision", technique: .pomodoro, pomodoroStyle: .flexible))
     }
     .modelContainer(previewContainer)
     .environment(\.dynamicTypeSize, .accessibility2)
