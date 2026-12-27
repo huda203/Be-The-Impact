@@ -18,6 +18,7 @@ struct FlexibleSetupView: View {
     /// Minutes before the gentle nudge. nil = Off.
     @State private var nudgeMinutes: Int? = 50
     @State private var activeSession: PomodoroSessionViewModel?
+    @Environment(\.modelContext) private var modelContext
 
     private static let nudgeOptions = [25, 50, 75, 90]
     /// The "How it works" card: (bold line, gray line).
@@ -62,8 +63,10 @@ struct FlexibleSetupView: View {
         // 60 above the screen bottom because the session covers the tab bar.
         .safeAreaInset(edge: .bottom) {
             PrimaryButton(title: "Start focusing") {
+                modelContext.insert(task)   // saved only once the session starts
                 activeSession = PomodoroSessionViewModel(flexibleTask: task, nudgeMinutes: nudgeMinutes)
             }
+            
             .disabled(!canStart)
             .opacity(canStart ? 1 : 0.4)
             .padding(.horizontal)

@@ -14,6 +14,7 @@ import SwiftData
 struct PomodoroSetupView: View {
     @State private var viewModel: PomodoroSetupViewModel
     @State private var activeSession: PomodoroSessionViewModel?
+    @Environment(\.modelContext) private var modelContext
 
     /// Duration card size from the Sketch (220 × 300). Grows with Dynamic Type.
     @ScaledMetric(relativeTo: .body) private var cardWidth: CGFloat = 220
@@ -44,7 +45,7 @@ struct PomodoroSetupView: View {
         // 60 above the screen bottom because the session covers the tab bar.
         .safeAreaInset(edge: .bottom) {
             PrimaryButton(title: "Start focusing") {
-                activeSession = viewModel.startSession()
+                activeSession = viewModel.startSession(saveIn: modelContext)
             }
             .disabled(!viewModel.canStart)
             .opacity(viewModel.canStart ? 1 : 0.4)
