@@ -12,51 +12,59 @@ struct DailyTaskView: View {
     
     @State var viewModel: TaskBreakdownViewModel
     
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(viewModel.task.title)
-                .font(.body)
-                .foregroundStyle(Color.appInk.opacity(0.6))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(16)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
-            
-            ForEach(viewModel.doneSteps) { step in dashedRow(step.title)
-            }
-            
-            
-            if let step = viewModel.currentStep {
-                DarkCard {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if viewModel.doneSteps.isEmpty {
-                            Text("Start with this")
-                                .font(.caption.bold())
-                                .foregroundStyle(Color.appInk)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 4)
-                                .background(Color.appAccent, in: Capsule())
+        var body: some View {
+        // The steps scroll, so a long list never pushes Next off screen.
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(viewModel.task.title)
+                    .font(.body)
+                    .foregroundStyle(Color.appInk.opacity(0.6))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+
+                ForEach(viewModel.doneSteps) { step in
+                    dashedRow(step.title)
+                }
+
+                if let step = viewModel.currentStep {
+                    DarkCard {
+                        VStack(alignment: .leading, spacing: 8) {
+                            if viewModel.doneSteps.isEmpty {
+                                Text("Start with this")
+                                    .font(.caption.bold())
+                                    .foregroundStyle(Color.appInk)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 4)
+                                    .background(Color.appAccent, in: Capsule())
+                            }
+
+                            Text(step.title)
+                                .font(.title3.bold())
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity, minHeight: 60)
                         }
-                        
-                        Text(step.title)
-                            .font(.title3.bold())
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity, minHeight: 60)
                     }
                 }
+
+                ForEach(viewModel.upcomingSteps) { step in
+                    dashedRow(step.title)
+                }
             }
-            ForEach(viewModel.upcomingSteps) { step in
-                dashedRow(step.title)
-            }
-            
-            Spacer()
-            
+            .padding()
+        }
+        // Next stays pinned at the bottom, 12 above the tab bar, like the other screens.
+        .safeAreaInset(edge: .bottom) {
             PrimaryButton(title: "Next") {
                 withAnimation {
                     viewModel.goToNextStep()
                 }
             }
+            .padding(.horizontal)
+            .padding(.top, 8)
+            .padding(.bottom, 12)
+            .background(Color.appBackground)
         }
-        .padding()
         .background(Color.appBackground)
         .overlay {
             if viewModel.isAllDone {
@@ -64,7 +72,7 @@ struct DailyTaskView: View {
                     .transition(.opacity)
             }
         }
-  }
+    }
     
     
     func dashedRow(_ title: String) -> some View {

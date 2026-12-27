@@ -64,7 +64,7 @@ struct SessionCompleteView: View {
                     .foregroundStyle(Color.appInk)
                     .accessibilityAddTraits(.isHeader)
 
-                Text("You focused on \(taskTitle) for \(rounds) \(rounds == 1 ? "round" : "rounds") (\(TimeFormatting.shortDuration(focusDuration))).")
+                Text("You focused on \(taskTitle) for \(TimeFormatting.shortDuration(focusDuration)), over \(rounds) \(rounds == 1 ? "round" : "rounds").")
                     .font(.subheadline)
                     .foregroundStyle(Color.appGray)
                     .multilineTextAlignment(.center)
@@ -92,10 +92,10 @@ struct SessionCompleteView: View {
         .overlay {
             if showsConfetti && !reduceMotion {
                 Color.clear   // until confetti
-                    .accessibilityHidden(true)   // until confetti
-//                ConfettiView()
-//                    .allowsHitTesting(false)
-//                    .accessibilityHidden(true)
+                    .accessibilityHidden(true)
+                ConfettiView()
+                    .allowsHitTesting(false)
+                   .accessibilityHidden(true)
             }
         }
     }

@@ -57,8 +57,10 @@ struct NewTaskFlow: View {
             case .pomodoro:
                 FocusStyleFlow(taskName: choice.title)
                     // Clearing the choice closes every screen after New task.
-                    .environment(\.backToHome, BackToHomeAction { newTask = nil })            case .breakdown:
-                Text("Break-down screens go here")
+                    .environment(\.backToHome, BackToHomeAction { newTask = nil })
+            case .breakdown:
+                BreakdownFlow(taskName: choice.title)
+                    .environment(\.backToHome, BackToHomeAction { newTask = nil })
             }
         }
     }
