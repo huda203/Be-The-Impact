@@ -118,9 +118,10 @@ struct MyTasksView: View {
                     .padding(.vertical, 6)
                     .background(Color.appGray, in: Capsule())
 
-                Image(systemName: task.isDone ? "checkmark.circle.fill" : "play.circle.fill")
+         /*       Image(systemName: task.isDone ? "checkmark.circle.fill" : "play.circle.fill")
                     .font(.title)
-                    .foregroundStyle(Color.appInk)
+                    .foregroundStyle(Color.appInk)*/
+                ContinuePomodoroButton(task: task)
             }
         }
     }

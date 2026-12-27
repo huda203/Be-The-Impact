@@ -24,7 +24,6 @@ struct ClassicPomodoroSession: Equatable, PomodoroSession {
     private(set) var phase: PomodoroPhase
     private(set) var clock: SessionClock
 
-    /// Starts a new session at round 1. `phase` lets previews start in any phase;
     /// the app always uses the default.
     init(
         focusMinutes: Int,
@@ -46,6 +45,18 @@ struct ClassicPomodoroSession: Equatable, PomodoroSession {
         case .finished: duration = 0
         }
         self.clock = SessionClock(startedAt: phaseStartedAt, duration: duration)
+    }
+    /// Continues a session left earlier. `fromStartOfRound` restarts the interrupted
+    /// round; otherwise it continues to the second.
+    init(resuming saved: PomodoroProgress, focusMinutes: Int, breakMinutes: Int, rounds: Int,
+         fromStartOfRound: Bool, at now: Date) {
+        self.init(
+            focusMinutes: focusMinutes,
+            breakMinutes: breakMinutes,
+            rounds: rounds,
+            phase: .focus(round: min(saved.completedRounds + 1, max(rounds, 1))),
+            phaseStartedAt: now.addingTimeInterval(fromStartOfRound ? 0 : -saved.secondsIntoRound)
+        )
     }
 
     // MARK: Reading the time
@@ -74,7 +85,16 @@ struct ClassicPomodoroSession: Equatable, PomodoroSession {
     /// Focus time for the completion screen. Classic rounds never end early, and ending
     /// with ✕ skips the completion screen, so the planned total is the real one.
     func focusedTime(at now: Date) -> TimeInterval { focusDuration * Double(totalRounds) }
-
+    
+    func savedProgress(at now: Date) -> PomodoroProgress? {
+        switch phase {
+        case .focus(let round):   PomodoroProgress(completedRounds: round - 1, secondsIntoRound: clock.elapsed(at: now))
+        case .onBreak(let round): PomodoroProgress(completedRounds: round, secondsIntoRound: 0)
+        case .finished:           nil
+        }
+    }
+    
+    
     // Not part of Classic: breaks are fixed, and the session ends by itself after the last round.
     func earnedBreak(at now: Date) -> TimeInterval? { nil }
     func canTakeBreak(at now: Date) -> Bool { false }

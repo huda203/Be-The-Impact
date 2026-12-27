@@ -66,6 +66,29 @@ final class PomodoroSessionViewModel: Identifiable {
             nudgeAfter: nudgeMinutes.map { TimeInterval($0 * 60) }
         )
     }
+    
+    /// Continues a task left earlier (▶ on My Tasks). `fromStartOfRound` restarts the
+    /// interrupted round; otherwise it continues to the second.
+    convenience init(resuming task: TaskItem, fromStartOfRound: Bool) {
+        let saved = task.savedProgress ?? PomodoroProgress(completedRounds: 0, secondsIntoRound: 0)
+        let now = Date()
+        if task.pomodoroStyle == .flexible {
+            self.init(
+                taskTitle: task.title,
+                task: task,
+                session: FlexiblePomodoroSession(resuming: saved, fromStartOfRound: fromStartOfRound, at: now),
+                nudgeAfter: saved.nudgeMinutes.map { TimeInterval($0 * 60) }
+            )
+        } else {
+            self.init(
+                taskTitle: task.title,
+                task: task,
+                session: ClassicPomodoroSession(resuming: saved, focusMinutes: task.focusMinutes,
+                                                breakMinutes: task.breakMinutes, rounds: task.rounds,
+                                                fromStartOfRound: fromStartOfRound, at: now)
+            )
+        }
+    }
 
     /// Wraps an existing session. The app uses the two inits above; previews call this
     /// directly with no task, so nothing they do is saved.
@@ -130,8 +153,8 @@ final class PomodoroSessionViewModel: Identifiable {
         now = Date()
         session.update(at: now)
         checkNudge()
+        markDoneIfFinished()
     }
-
     /// Keeps the screen up to date while it is visible. Start it with `.task { }`;
     /// SwiftUI cancels it when the screen goes away.
     func runClock() async {
@@ -160,6 +183,25 @@ final class PomodoroSessionViewModel: Identifiable {
     }
 
     // MARK: Actions
+    
+    /// Remembers where the session is, so ▶ on My Tasks can continue it. Called when the
+    /// user leaves with ✕, and when the app goes to the background (in case iOS closes it).
+    func saveProgressForLater() {
+        guard let task, phase != .finished else { return }
+        var progress = session.savedProgress(at: Date())
+        progress?.nudgeMinutes = nudgeAfter.map { Int($0 / 60) }
+        task.savedProgress = progress
+        try? task.modelContext?.save()
+    }
+
+    /// When the session ends (Classic's last round, Flexible's "Done"), the task is done
+    /// and there's nothing left to continue. Runs once.
+    private func markDoneIfFinished() {
+        guard phase == .finished, let task, !task.isDone else { return }
+        task.isDone = true
+        task.savedProgress = nil
+        try? task.modelContext?.save()
+    }
 
     /// Flexible: "Take my break".
     func takeBreak() {

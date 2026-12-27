@@ -89,16 +89,17 @@ struct PomodoroPreset: Identifiable, Hashable {
     var id: Int { focusMinutes }   // each card has a different focus length
 
     static let all: [PomodoroPreset] = {
-        var presets = [
+        let presets = [
+            PomodoroPreset(focusMinutes: 5, breakMinutes: 1),
             PomodoroPreset(focusMinutes: 15, breakMinutes: 3),
             PomodoroPreset(focusMinutes: 25, breakMinutes: 5),
             PomodoroPreset(focusMinutes: 50, breakMinutes: 10)
         ]
         // TESTING ONLY: delete before pushing
         // A 1-minute card to try a whole session quickly. #if DEBUG keeps it out of App Store builds.
-        #if DEBUG
-        presets.insert(PomodoroPreset(focusMinutes: 1, breakMinutes: 1), at: 0)
-        #endif
+        // #if DEBUG
+        // presets.insert(PomodoroPreset(focusMinutes: 1, breakMinutes: 1), at: 0)
+        // #endif
         return presets
     }()
 

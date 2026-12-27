@@ -13,8 +13,9 @@
 //  - Break time not used (by going back to focus early) carries over to the next
 //    break, to the second, until the session ends.
 //  - When the break reaches 0:00 it waits for "Back to focus", like Classic.
-//  - The session ends only when the user taps "Done" (✕ leaves without a summary).
-//
+//  - The session ends only when the user taps "Done" (✕ leaves without a summary,
+//    and the session can be continued later from My Tasks).
+
 
 import Foundation
 
@@ -45,6 +46,16 @@ struct FlexiblePomodoroSession: PomodoroSession {
     init(nudgeMinutes: Int?, startedAt: Date) {
         self.fullHourglassFocus = TimeInterval((nudgeMinutes ?? 50) * 60)
         self.focusStartedAt = startedAt
+    }
+
+    /// Continues a session left earlier, with its rounds, focus time and carried-over break.
+    init(resuming saved: PomodoroProgress, fromStartOfRound: Bool, at now: Date) {
+        self.init(nudgeMinutes: saved.nudgeMinutes,
+                  startedAt: now.addingTimeInterval(fromStartOfRound ? 0 : -saved.secondsIntoRound))
+        completedRounds = saved.completedRounds
+        focusedBeforeThisRound = saved.focusedBefore
+        carriedOverBreak = saved.carriedOverBreak
+        phase = .focus(round: saved.completedRounds + 1)
     }
 
     // MARK: Reading the time
@@ -83,6 +94,20 @@ struct FlexiblePomodoroSession: PomodoroSession {
 
     func focusedTime(at now: Date) -> TimeInterval {
         focusedBeforeThisRound + focusThisRound(at: now)
+    }
+
+    func savedProgress(at now: Date) -> PomodoroProgress? {
+        switch phase {
+        case .focus:
+            PomodoroProgress(completedRounds: completedRounds, secondsIntoRound: focusThisRound(at: now),
+                             focusedBefore: focusedBeforeThisRound, carriedOverBreak: carriedOverBreak)
+        case .onBreak:
+            // Left during a break: what's left of it carries over, like going back to focus early.
+            PomodoroProgress(completedRounds: completedRounds, secondsIntoRound: 0,
+                             focusedBefore: focusedBeforeThisRound, carriedOverBreak: breakClock.remaining(at: now))
+        case .finished:
+            nil
+        }
     }
 
     func earnedBreak(at now: Date) -> TimeInterval? {

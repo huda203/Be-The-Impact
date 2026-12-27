@@ -9,5 +9,9 @@ struct MyAppApp: App {
             ContentView()
         }
         .modelContainer(for: [TaskItem.self, Badge.self])
+        
+        
+        
+        
     }
 }

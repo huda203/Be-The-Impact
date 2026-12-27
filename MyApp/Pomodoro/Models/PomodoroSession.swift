@@ -44,6 +44,8 @@ protocol PomodoroSession {
     func isBreakOver(at now: Date) -> Bool
     /// Real focus time so far, for the completion screen.
     func focusedTime(at now: Date) -> TimeInterval
+    /// Where the session is now, to continue it later. nil once it's finished.
+    func savedProgress(at now: Date) -> PomodoroProgress?
 
     /// The break shown in the "Break earned" pill: ready to take during focus,
     /// being taken during a break. nil when the style has no pill (Classic).
@@ -59,4 +61,22 @@ protocol PomodoroSession {
     mutating func startNextRound(at now: Date)
     /// Ends the session and moves to `.finished` (Flexible's "Done").
     mutating func finish(at now: Date)
+}
+
+/// Where an unfinished session was left (with ✕, or when the app went to the background),
+/// so ▶ on My Tasks can continue it. Saved on the TaskItem.
+struct PomodoroProgress: Codable, Equatable {
+    /// Focus rounds that ended. The session continues with the next one.
+    var completedRounds: Int
+    /// Seconds already focused in the round that was interrupted.
+    /// 0 = left during a break, so the next round starts fresh and there's nothing to choose.
+    var secondsIntoRound: TimeInterval
+
+    // Flexible only
+    /// Focus time of the rounds that ended, for the completion screen.
+    var focusedBefore: TimeInterval = 0
+    /// Unused break waiting for the next break.
+    var carriedOverBreak: TimeInterval = 0
+    /// The nudge chosen on the setup screen. nil = Off.
+    var nudgeMinutes: Int? = nil
 }

@@ -18,6 +18,9 @@ struct PomodoroSessionView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    /// Back to New task after ✕ or Done. Does nothing when opened from My Tasks,
+    /// so the user lands back where they came from.
+    @Environment(\.backToHome) private var backToHome
 
     /// The break's activity, as an index into BreakActivity.all. Kept here, not in BreakView,
     /// because BreakView is rebuilt for every break and couldn't remember the last one.
@@ -62,9 +65,11 @@ struct PomodoroSessionView: View {
         .onChange(of: viewModel.isOnBreak) { _, isOnBreak in
             if isOnBreak { breakActivity = BreakActivity.randomIndex(otherThan: breakActivity) }
         }
-        // Catches up at once after the app was in the background.
+        // Catches up at once after the app was in the background. Saves when leaving,
+        // in case iOS closes the app while it's away; ▶ on My Tasks can still continue it.
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active { viewModel.refresh() }
+            if newPhase == .background { viewModel.saveProgressForLater() }
         }
         // A gentle tap when a round or the whole session ends, not on the user's own taps.
         // (Flexible's phases only change when the user taps, so it skips this,
@@ -91,7 +96,12 @@ struct PomodoroSessionView: View {
         .alert("End session", isPresented: $viewModel.isConfirmingEnd) {
             Button("Keep going", role: .cancel) { }
             // ✕ leaves without a summary in both styles. Flexible's summary is behind "Done".
-            Button("End session", role: .destructive) { dismiss() }
+            // Saves where the user stopped, so ▶ on My Tasks can continue it.
+            Button("End session", role: .destructive) {
+                viewModel.saveProgressForLater()
+                dismiss()
+                backToHome()
+            }
         } message: {
             Text("Are you sure you want to stop this session?")
         }
@@ -193,7 +203,10 @@ struct PomodoroSessionView: View {
                 rounds: viewModel.completedRounds,
                 focusDuration: viewModel.focusedTime,
                 distractions: viewModel.sessionDistractions,
-                onDone: { dismiss() }
+                onDone: {
+                    dismiss()
+                    backToHome()
+                }
             )
             .transition(.opacity)
         }

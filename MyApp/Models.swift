@@ -37,6 +37,7 @@ final class TaskItem {
     @Relationship(deleteRule: .cascade, inverse: \DistractionNote.task)
     var distractions: [DistractionNote] = []
     var isDone: Bool = false
+    var savedProgress: PomodoroProgress? = nil   // Pomodoro: where an unfinished session was left
     var createdAt: Date = Date()
 
     init(

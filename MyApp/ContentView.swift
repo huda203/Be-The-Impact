@@ -1,6 +1,5 @@
 import SwiftUI
 import SwiftData
-import Playgrounds
 
 // The app's first screen: the Dotti splash, then the tab bar (MainTabView in DesignSystem).
 struct ContentView: View {
@@ -24,7 +23,26 @@ struct ContentView: View {
     }
 }
 
-// TEMPORARY: the Home tab shows this until the team's Home screen is ready.
+/// Takes the Home tab back to its first screen (New task). Call it like a function: `backToHome()`.
+/// Set by NewTaskFlow; does nothing anywhere else (for example a session opened from My Tasks).
+struct BackToHomeAction: Equatable {
+    private let run: () -> Void
+
+    init(_ run: @escaping () -> Void = { }) {
+        self.run = run
+    }
+
+    func callAsFunction() { run() }
+
+    // Always equal: the action never changes, so passing it down again doesn't redraw every screen.
+    // (A plain closure can't be compared, which is what Xcode's warning was about.)
+    static func == (lhs: Self, rhs: Self) -> Bool { true }
+}
+
+extension EnvironmentValues {
+    @Entry var backToHome = BackToHomeAction()
+}
+
 // New task → style picker (Pomodoro) → setup. Must be inside a NavigationStack.
 struct NewTaskFlow: View {
     /// Set when Norah's Next is tapped; opens the next screen.
@@ -38,7 +56,8 @@ struct NewTaskFlow: View {
             switch choice.technique {
             case .pomodoro:
                 FocusStyleFlow(taskName: choice.title)
-            case .breakdown:
+                    // Clearing the choice closes every screen after New task.
+                    .environment(\.backToHome, BackToHomeAction { newTask = nil })            case .breakdown:
                 Text("Break-down screens go here")
             }
         }
@@ -55,5 +74,3 @@ private struct NewTaskChoice: Hashable {
     ContentView()
         .modelContainer(previewContainer)
 }
-
-
