@@ -17,7 +17,7 @@ struct FocusStyleFlow: View {
     /// The name typed on the New task screen; fills Reema's text field.
     var taskName = ""
 
-    @Environment(\.modelContext) private var modelContext
+  //  @Environment(\.modelContext) private var modelContext
     /// Set when the user taps Next; opens the matching setup screen.
     @State private var newTask: TaskItem?
 
@@ -32,7 +32,7 @@ struct FocusStyleFlow: View {
             )
             // Saved now, so it stays on the task list even if the user backs out
             // ("Your task stays on your list", like the session's alerts say).
-            modelContext.insert(task)
+            //modelContext.insert(task)
             newTask = task
         }
         // Uses the system back button (Apple's HIG): same glass button on every screen,

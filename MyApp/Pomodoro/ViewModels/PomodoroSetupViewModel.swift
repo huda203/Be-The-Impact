@@ -9,6 +9,7 @@
 
 import Foundation
 import Observation
+import SwiftData
 
 @MainActor
 @Observable
@@ -66,10 +67,13 @@ final class PomodoroSetupViewModel {
 
     /// Saves the choices on the task and returns a session that starts now.
     /// (Flexible doesn't come through here, so it never overwrites these Classic settings.)
-    func startSession() -> PomodoroSessionViewModel {
+    /// Saves the task (first time only) with the chosen settings, and returns a session that starts now.
+    /// The task is saved here, not on the style screen, so backing out doesn't leave unstarted tasks.
+    func startSession(saveIn modelContext: ModelContext) -> PomodoroSessionViewModel {
         task.focusMinutes = selectedPreset.focusMinutes
         task.breakMinutes = selectedPreset.breakMinutes
         task.rounds = rounds
+        modelContext.insert(task)   // does nothing if it's already saved
         return PomodoroSessionViewModel(task: task)
     }
 }
