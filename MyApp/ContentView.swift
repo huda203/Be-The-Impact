@@ -2,31 +2,15 @@ import SwiftUI
 import SwiftData
 import Playgrounds
 
-// The app's first screen: the Dotti splash, then the app underneath it.
-// TESTING ONLY (the part under the splash): shows the New task → style picker → Pomodoro
-// flow until the team's Home screen and tab bar are ready.
+// The app's first screen: the Dotti splash, then the tab bar (MainTabView in DesignSystem).
 struct ContentView: View {
     /// True while the splash animation plays; it then fades away.
     @State private var showsSplash = true
-    /// Set when Norah's Next is tapped; opens the next screen.
-    @State private var newTask: NewTaskChoice?
 
     var body: some View {
         ZStack {
             // Built behind the splash, so it's ready the moment the splash fades.
-            NavigationStack {
-                NewTaskView { title, technique in
-                    newTask = NewTaskChoice(title: title, technique: technique)
-                }
-                .navigationDestination(item: $newTask) { choice in
-                    switch choice.technique {
-                    case .pomodoro:
-                        FocusStyleFlow(taskName: choice.title)
-                    case .breakdown:
-                        Text("Break-down screens go here")
-                    }
-                }
-            }
+            MainTabView()
 
             if showsSplash {
                 SplashScreenView {
@@ -35,6 +19,27 @@ struct ContentView: View {
                 }
                 .transition(.opacity)
                 .zIndex(1)   // keeps it on top while it fades out
+            }
+        }
+    }
+}
+
+// TEMPORARY: the Home tab shows this until the team's Home screen is ready.
+// New task → style picker (Pomodoro) → setup. Must be inside a NavigationStack.
+struct NewTaskFlow: View {
+    /// Set when Norah's Next is tapped; opens the next screen.
+    @State private var newTask: NewTaskChoice?
+
+    var body: some View {
+        NewTaskView { title, technique in
+            newTask = NewTaskChoice(title: title, technique: technique)
+        }
+        .navigationDestination(item: $newTask) { choice in
+            switch choice.technique {
+            case .pomodoro:
+                FocusStyleFlow(taskName: choice.title)
+            case .breakdown:
+                Text("Break-down screens go here")
             }
         }
     }
@@ -51,6 +56,4 @@ private struct NewTaskChoice: Hashable {
         .modelContainer(previewContainer)
 }
 
-#Playground {
-    _ = 1 + 2
-}
+

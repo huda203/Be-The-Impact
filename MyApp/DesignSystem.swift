@@ -100,13 +100,18 @@ struct MainTabView: View {
     var body: some View {
         TabView {
             Tab("Home", systemImage: "house.fill") {
-                Text("Home")            // replace with HomeView()
+                // Each tab has its own NavigationStack, so screens open inside the tab
+                // and the tab bar stays underneath (Apple's HIG).
+                // TEMPORARY: the New task flow stands in until HomeView() is ready.
+                NavigationStack {
+                    NewTaskFlow()
+                }
             }
             Tab("Tasks", systemImage: "list.clipboard") {
-                Text("Tasks")
+                NavigationStack { MyTasksView() }
             }
             Tab("Badges", systemImage: "trophy") {
-                Text("Badges")          // replace with BadgesView()
+                NavigationStack { BadgesView() }
             }
             
         }
@@ -140,5 +145,5 @@ struct MainTabView: View {
 
 #Preview("Tab bar") {
     MainTabView()
-        .modelContainer(previewContainer)
+        .modelContainer(previewContainer)   // the Home tab's flow saves a task
 }

@@ -6,6 +6,7 @@
 //    • PomodoroDarkCard: the black duration cards on the setup screen.
 //    • PomodoroRowCard:  the white rows (task title, rounds).
 //    • EarnedBreakPill:  Flexible's "Break earned: 4 min 30 s".
+//    • TaskNameRow:      the task's name, shown but not editable (it's typed on New task).
 //  They live here, not in DesignSystem, so they can match the Sketch without
 //  changing DarkCard and LightCard for the whole team. Colors still come from the
 //  design system, so palette changes apply.
@@ -77,6 +78,21 @@ struct EarnedBreakPill: View {
     }
 }
 
+/// The task's name on the screens after New task. Shown on a darker fill, with no border,
+/// so it reads as information rather than a field to type in. Same size as the text field.
+struct TaskNameRow: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(.headline)
+            .foregroundStyle(Color.appInk)
+            .lineLimit(2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel("Task: \(title)")
+    }
+}
+
 #Preview("Dark cards") {
     VStack(spacing: 16) {
         PomodoroDarkCard {
@@ -98,6 +114,7 @@ struct EarnedBreakPill: View {
         PomodoroRowCard {
             Text("Rounds").font(.headline)
         }
+        TaskNameRow(title: "Math revision")
         EarnedBreakPill(time: 4 * 60)
         EarnedBreakPill(time: 4 * 60 + 30)
     }

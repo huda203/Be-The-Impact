@@ -21,7 +21,6 @@ enum PomodoroStyle: String, Codable, CaseIterable {
     case classic
     case flexible
 }
-
 // MARK: - Task
 
 @Model
