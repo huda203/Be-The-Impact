@@ -11,7 +11,7 @@
 
 import SwiftUI
 import SwiftData
-import AudioToolbox   // the tick sound
+import AVFoundation   // the tick sound
 
 struct PomodoroSessionView: View {
     @Bindable var viewModel: PomodoroSessionViewModel
@@ -30,6 +30,8 @@ struct PomodoroSessionView: View {
     @State private var isConfirmingDone = false
     /// Shows the "I got distracted" sheet.
     @State private var isWritingDistraction = false
+    /// Plays tick.wav for the last 5 seconds. Loaded once so every tick starts instantly.
+    @State private var tickPlayer: AVAudioPlayer?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -61,6 +63,12 @@ struct PomodoroSessionView: View {
         .background(Color.appBackground)
         // Redraws the time while the screen is visible.
         .task { await viewModel.runClock() }
+        .onAppear {
+            if tickPlayer == nil, let url = Bundle.main.url(forResource: "tick", withExtension: "wav") {
+                tickPlayer = try? AVAudioPlayer(contentsOf: url)
+                tickPlayer?.prepareToPlay()
+            }
+        }
         // A new random activity each break, never the same as the last one.
         .onChange(of: viewModel.isOnBreak) { _, isOnBreak in
             if isOnBreak { breakActivity = BreakActivity.randomIndex(otherThan: breakActivity) }
@@ -86,7 +94,8 @@ struct PomodoroSessionView: View {
         // back from the background never plays a burst of ticks. Follows the silent switch.
         .onChange(of: countdownSecond) { old, new in
             guard let old, let new, old - new == 1, (1...5).contains(new), scenePhase == .active else { return }
-            AudioServicesPlaySystemSound(1104)   // the system's keyboard "tock"
+            tickPlayer?.currentTime = 0   // restart from the beginning on each tick
+            tickPlayer?.play()
         }
         // Flexible's nudge: a light tap, only when it happens on time.
         .sensoryFeedback(.impact(weight: .light), trigger: viewModel.nudgeHapticCount)
