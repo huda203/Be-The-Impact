@@ -13,6 +13,9 @@ struct YouDidItView: View {
     var viewModel: TaskBreakdownViewModel
     
     @State private var appeared = false
+    /// Back to the first Home screen (New task). Set by NewTaskFlow.
+    @Environment(\.backToHome) private var backToHome
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(spacing: 16) {
@@ -45,6 +48,8 @@ struct YouDidItView: View {
 
             PrimaryButton(title: "Done") {
                 // بعدين: يرجع للـ Home
+                dismiss()
+                backToHome()
             }
         }
         .padding()
