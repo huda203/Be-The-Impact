@@ -64,10 +64,18 @@ struct PomodoroSessionView: View {
         // Redraws the time while the screen is visible.
         .task { await viewModel.runClock() }
         .onAppear {
+            // Keeps the screen on while a session is open, so the timer stays visible.
+            UIApplication.shared.isIdleTimerDisabled = true
+            // Load the tick once, so every tick starts instantly.
             if tickPlayer == nil, let url = Bundle.main.url(forResource: "tick", withExtension: "wav") {
                 tickPlayer = try? AVAudioPlayer(contentsOf: url)
                 tickPlayer?.prepareToPlay()
             }
+        }
+        // Lets the phone lock normally again once the session ends or closes.
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onChange(of: viewModel.isActive) { _, isActive in
+            if !isActive { UIApplication.shared.isIdleTimerDisabled = false }
         }
         // A new random activity each break, never the same as the last one.
         .onChange(of: viewModel.isOnBreak) { _, isOnBreak in
