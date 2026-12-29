@@ -14,6 +14,8 @@ struct MyTasksView: View {
 
     // كل المهام المحفوظة، الأحدث أول
     @Query(sort: \TaskItem.createdAt, order: .reverse) private var tasks: [TaskItem]
+    // للحذف بالسحب (swipe to delete)
+    @Environment(\.modelContext) private var modelContext
 
     var pomodoroTasks: [TaskItem] {
         tasks.filter { $0.technique == .pomodoro }
@@ -36,36 +38,52 @@ struct MyTasksView: View {
             }
             .pickerStyle(.segmented)
 
-            ScrollView {
-                VStack(spacing: 16) {
-                    if selectedTab == 0 {
-                        if pomodoroTasks.isEmpty {
-                            emptyView(icon: "timer",
-                                      title: "No Pomodoro tasks yet",
-                                      message: "Add a task and focus in short rounds with breaks.")
-                        } else {
-                            ForEach(pomodoroTasks) { task in
-                                pomodoroCard(task)
-                            }
-                        }
+            // A List (not a ScrollView) so each card can be swiped left to delete.
+            // The row modifiers below keep the cards looking the same as before.
+            List {
+                if selectedTab == 0 {
+                    if pomodoroTasks.isEmpty {
+                        emptyView(icon: "timer",
+                                  title: "No Pomodoro tasks yet",
+                                  message: "Add a task and focus in short rounds with breaks.")
+                            .cardRow()
                     } else {
-                        if breakdownTasks.isEmpty {
-                            emptyView(icon: "sparkles",
-                                      title: "Nothing to break down",
-                                      message: "Tell us a big task and we will split it into small steps.")
-                        } else {
-                            ForEach(breakdownTasks) { task in
-                                breakdownCard(task)
-                            }
+                        ForEach(pomodoroTasks) { task in
+                            pomodoroCard(task)
+                                .cardRow()
+                                .swipeToDelete { delete(task) }
+                        }
+                    }
+                } else {
+                    if breakdownTasks.isEmpty {
+                        emptyView(icon: "sparkles",
+                                  title: "Nothing to break down",
+                                  message: "Tell us a big task and we will split it into small steps.")
+                            .cardRow()
+                    } else {
+                        ForEach(breakdownTasks) { task in
+                            breakdownCard(task)
+                                .cardRow()
+                                .swipeToDelete { delete(task) }
                         }
                     }
                 }
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)   // the app's background shows through
         }
         .padding(.horizontal, 24)
         .padding(.top, 16)
         .background(Color.appBackground.ignoresSafeArea())
-     
+    }
+
+    // يحذف المهمة (وخطواتها وملاحظاتها معها)
+    /// Deletes the task. Its steps and distraction notes go with it (cascade in Models).
+    private func delete(_ task: TaskItem) {
+        withAnimation {
+            modelContext.delete(task)
+            try? modelContext.save()
+        }
     }
 
     // الحالة الفاضية
@@ -110,9 +128,7 @@ struct MyTasksView: View {
                     .padding(.vertical, 6)
                     .background(Color.appGray, in: Capsule())
 
-         /*       Image(systemName: task.isDone ? "checkmark.circle.fill" : "play.circle.fill")
-                    .font(.title)
-                    .foregroundStyle(Color.appInk)*/
+                // ▶ continues an unfinished session, ✓ when done (Pomodoro feature).
                 ContinuePomodoroButton(task: task)
             }
         }
@@ -140,6 +156,26 @@ struct MyTasksView: View {
                     .font(.footnote.bold())
                     .foregroundStyle(.secondary)
             }
+        }
+    }
+}
+
+// MARK: - Row styling
+
+private extension View {
+    /// A card inside the List: no separator, no gray row background, 8 pt between cards.
+    func cardRow() -> some View {
+        self
+            .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+    }
+
+    /// Swipe left for a red Delete button; a full swipe deletes right away (like Mail).
+    /// VoiceOver users get the same action in the Actions rotor.
+    func swipeToDelete(_ action: @escaping () -> Void) -> some View {
+        swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            Button("Delete", systemImage: "trash", role: .destructive, action: action)
         }
     }
 }
