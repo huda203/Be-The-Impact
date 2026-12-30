@@ -6,6 +6,7 @@
 //  Classic: title, "Focus · round 2 of 4", hourglass, countdown, round dashes, "I got distracted".
 //  Flexible: title, "Break earned" pill, hourglass, count-up "focused so far",
 //  the hint, "I got distracted" + "Take my break", then "Done".
+//  Both: an eye button next to the timer hides the numbers (the hourglass keeps going).
 //  It only displays values and reports taps; PomodoroSessionView connects it to the view model.
 //  Optional actions (nil = button hidden) are how one screen serves both styles.
 //
@@ -35,6 +36,9 @@ struct FocusSessionView: View {
 
     private static let takeBreakHint = ""
 
+    /// The eye button's choice. Remembered between sessions, so it stays how the user left it.
+    @AppStorage("hidesFocusTimer") private var hidesTimer = false
+
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
@@ -45,7 +49,7 @@ struct FocusSessionView: View {
                 if !subtitle.isEmpty {
                     Text(subtitle)
                         .font(.subheadline)
-                        .foregroundStyle(Color.appGray)
+                        .foregroundStyle(.secondary)   // passes the contrast check
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -61,13 +65,19 @@ struct FocusSessionView: View {
             HourglassSlot(progress: progress)
                 .frame(maxHeight: 220)
 
-            TimerReadout(time: time, spokenSuffix: countsUp ? "focused so far" : "left", countsUp: countsUp)
-                .padding(.top, 24)
+            HStack(spacing: 8) {
+                // An invisible copy of the eye button, so the numbers stay centered.
+                eyeButton.hidden().accessibilityHidden(true)
+                TimerReadout(time: time, spokenSuffix: countsUp ? "focused so far" : "left",
+                             countsUp: countsUp, isHidden: hidesTimer)
+                eyeButton
+            }
+            .padding(.top, 24)
 
             if countsUp {
                 Text("focused so far")
                     .font(.subheadline)
-                    .foregroundStyle(Color.appGray)
+                    .foregroundStyle(.secondary)
                     .accessibilityHidden(true)   // already read with the timer
             }
 
@@ -82,7 +92,7 @@ struct FocusSessionView: View {
                 // Kept in the layout when hidden, so nothing moves when the button turns on.
                 Text(Self.takeBreakHint)
                     .font(.footnote)
-                    .foregroundStyle(Color.appGray)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.bottom, 8)
                     .opacity(canTakeBreak ? 0 : 1)
@@ -109,6 +119,26 @@ struct FocusSessionView: View {
                     .padding(.top, 12)
             }
         }
+    }
+
+    /// Shows or hides the timer's numbers. Just the icon, no background: the system's
+    /// borderless style still dims it while pressed (the HIG's press state). A fixed
+    /// 44 × 44 pt frame keeps the tap size (HIG minimum) and stops it moving when the icon
+    /// swaps. The SF Symbol eye / eye.slash is the familiar show/hide icon (like password
+    /// fields), and the label is what VoiceOver reads.
+    private var eyeButton: some View {
+        Button { hidesTimer.toggle() } label: {
+            Label(hidesTimer ? "Show timer" : "Hide timer",
+                  systemImage: hidesTimer ? "eye.slash" : "eye")
+                .labelStyle(.iconOnly)
+                .font(.title2)
+                .foregroundStyle(Color(.secondaryLabel))
+                .contentTransition(.symbolEffect(.replace))   // the system's icon swap (off with Reduce Motion)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .sensoryFeedback(.selection, trigger: hidesTimer)
     }
 
     private var distractedButton: some View {

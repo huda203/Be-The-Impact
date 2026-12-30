@@ -2,8 +2,8 @@
 //  PomodoroSetupViewModel.swift
 //  Pomodoro feature
 //
-//  Backs Classic's "How long can you focus?" screen: the duration cards (presets),
-//  the number of rounds, the task's name, and starting the session.
+//  Backs Classic's setup screen: the duration cards (presets), the number of rounds,
+//  the task's name, starting the session, and saving it for later.
 //  The choices are saved on the TaskItem, so the screen opens with them next time.
 //
 
@@ -34,10 +34,10 @@ final class PomodoroSetupViewModel {
         self.rounds = min(max(task.rounds, roundsRange.lowerBound), roundsRange.upperBound)
     }
 
-    /// Shown read-only: the name is typed on the New task screen.
+    /// Shown read-only: the name is typed on the Home screen.
     var taskTitle: String { task.title }
 
-    /// "Start focusing" needs a title.
+    /// "Start focusing" and "Save for later" need a title.
     var canStart: Bool { !task.title.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var selectedPreset: PomodoroPreset {
@@ -63,18 +63,30 @@ final class PomodoroSetupViewModel {
 
     var totalText: String { "about \(TimeFormatting.shortDuration(totalDuration)) in total" }
 
-    // MARK: Start
+    // MARK: Start or save
 
-    /// Saves the choices on the task and returns a session that starts now.
-    /// (Flexible doesn't come through here, so it never overwrites these Classic settings.)
     /// Saves the task (first time only) with the chosen settings, and returns a session that starts now.
-    /// The task is saved here, not on the style screen, so backing out doesn't leave unstarted tasks.
+    /// The task is saved here, not on the Home screen, so backing out doesn't leave unstarted tasks.
+    /// (Flexible doesn't come through here, so it never overwrites these Classic settings.)
     func startSession(saveIn modelContext: ModelContext) -> PomodoroSessionViewModel {
+        applyChoices()
+        modelContext.insert(task)   // does nothing if it's already saved
+        return PomodoroSessionViewModel(task: task)
+    }
+
+    /// "Save for later": saves the task with the chosen settings, without starting.
+    /// ▶ on My Tasks then starts round 1 with these settings.
+    func saveForLater(in modelContext: ModelContext) {
+        applyChoices()
+        modelContext.insert(task)
+        try? modelContext.save()
+    }
+
+    /// Copies the chosen card and rounds onto the task.
+    private func applyChoices() {
         task.focusMinutes = selectedPreset.focusMinutes
         task.breakMinutes = selectedPreset.breakMinutes
         task.rounds = rounds
-        modelContext.insert(task)   // does nothing if it's already saved
-        return PomodoroSessionViewModel(task: task)
     }
 }
 
