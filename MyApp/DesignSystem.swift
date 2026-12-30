@@ -102,9 +102,9 @@ struct MainTabView: View {
             Tab("Home", systemImage: "house.fill") {
                 // Each tab has its own NavigationStack, so screens open inside the tab
                 // and the tab bar stays underneath (Apple's HIG).
-                // TEMPORARY: the New task flow stands in until HomeView() is ready.
+               
                 NavigationStack {
-                    NewTaskFlow()
+                    HomeView()
                 }
             }
             Tab("Tasks", systemImage: "list.clipboard") {
