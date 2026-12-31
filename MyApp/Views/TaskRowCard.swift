@@ -11,7 +11,7 @@ struct TaskRowCard: View {
     let title: String
     let icon: String
     let progressText: String
-    let progress: Double
+    let progress: Double?
 
     var body: some View {
         HStack(spacing: 14) {
@@ -32,8 +32,10 @@ struct TaskRowCard: View {
                     .font(.caption)
                     .foregroundStyle(Color(Color.appAccent).opacity(0.8))
 
-                ProgressView(value: progress)
-                    .tint(Color(Color.appAccent))
+                if let progress {
+                    ProgressView(value: progress)
+                        .tint(Color(Color.appAccent))
+                }
             }
             .frame(maxWidth: .infinity)
 

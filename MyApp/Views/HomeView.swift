@@ -11,8 +11,12 @@ struct HomeView: View {
     @Environment(\.modelContext) private var context
 
     // 🆕 التنقل
-    @State private var newTask: NewTaskChoice?   // لما يضغط Next في صفحتك
-    @State private var showNewTask = false        // لما يضغط +
+    @State private var newTask: NewTaskChoice?
+    
+    // لما يضغط +
+    @State private var showNewTask = false
+    @State private var activeSession: PomodoroSessionViewModel?
+    @State private var breakdownTask: TaskItem?
 
     var body: some View {
         Group {                                                     // 🆕 بداية Group
@@ -38,7 +42,7 @@ struct HomeView: View {
 
                         ForEach(tasks) { task in
                             Button {
-                                print("Open \(task.title)")
+                                openTask(task)
                             } label: {
                                 TaskRowCard(title: task.title,
                                             icon: icon(for: task),
@@ -89,24 +93,45 @@ struct HomeView: View {
         .navigationDestination(isPresented: $showNewTask) {
             NewTaskFlow()
         }
+        
+        // البومودورو ← يفتح السيشن ملء الشاشة
+        .fullScreenCover(item: $activeSession) { session in
+            PomodoroSessionView(viewModel: session)
+        }
+        // Break-down ← يفتح الخطوات
+        .navigationDestination(item: $breakdownTask) { task in
+            DailyTaskView(viewModel: TaskBreakdownViewModel(task: task))
+        }
     }
 
     // الأيقونة حسب نوع المهمة
     private func icon(for task: TaskItem) -> String {
         task.technique == .pomodoro ? "hourglass" : "list.clipboard"
     }
+    // يرجعه للسيشن على طول
+    private func openTask(_ task: TaskItem) {
+        if task.technique == .pomodoro {
+            let wasInRound = (task.savedProgress?.secondsIntoRound ?? 0) >= 1
+            activeSession = PomodoroSessionViewModel(resuming: task,
+                                                     fromStartOfRound: !wasInRound)
+        } else {
+            breakdownTask = task
+        }
+    }
+    
 
     // كم وصل (من 0 إلى 1)
-    private func progress(for task: TaskItem) -> Double {
+    private func progress(for task: TaskItem) -> Double? {
         if task.technique == .breakdown {
             guard !task.steps.isEmpty else { return 0 }
             let done = task.steps.filter { $0.isDone }.count
             return Double(done) / Double(task.steps.count)
         }
 
+        if task.pomodoroStyle == .flexible { return nil }
+        
         // Pomodoro
         guard let saved = task.savedProgress else { return 0 }   // ما بدأ
-        if task.pomodoroStyle == .flexible { return 0 }           // ما له عدد جولات
         guard task.rounds > 0 else { return 0 }
         return Double(saved.completedRounds) / Double(task.rounds)
     }
@@ -122,7 +147,7 @@ struct HomeView: View {
         guard let saved = task.savedProgress else { return "Not started" }
         let current = saved.completedRounds + 1
         if task.pomodoroStyle == .flexible {
-            return "Round \(current)"
+            return "Flexible· Round \(current)"
         }
         return "Session \(current) of \(task.rounds)"
     }
