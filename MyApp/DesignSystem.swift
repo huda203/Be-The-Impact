@@ -104,7 +104,7 @@ struct MainTabView: View {
                 // and the tab bar stays underneath (Apple's HIG).
                 // TEMPORARY: the New task flow stands in until HomeView() is ready.
                 NavigationStack {
-                    NewTaskFlow()
+                    HomeView()
                 }
             }
             Tab("Tasks", systemImage: "list.clipboard") {
