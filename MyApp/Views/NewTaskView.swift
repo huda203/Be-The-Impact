@@ -1,273 +1,252 @@
-//
-//  Newtaskview.swift
-//  MyApp
-//
-//  Created by Norah Bindokhi on 12/07/1448 AH.
-//
-
 import SwiftUI
 
+// MARK: - Colors
+// Same names as in your code, now pointing at your colour set
+extension Color {
+    static let taskBackground = Color("WhiteC")
+    static let taskCard = Color("DarkPlum")
+    static let taskLavender = Color("PurpleC")
+}
+
+// MARK: - Data
+struct FocusTechnique: Identifiable {
+    let id: Int
+    let title: String
+    let icon: String
+    let tagIcon: String
+    let tag: String
+    let steps: [String]
+    let footer: String
+
+    static let all = [
+        FocusTechnique(id: 0, title: "Break-down tasks", icon: "list.clipboard",
+                  tagIcon: "clock", tag: "Works best with daily tasks",
+                  steps: ["Split your task into small steps",
+                          "Start with the easiest one",
+                          "Check off each step as you finish it"],
+                  footer: "Small steps make starting easier."),
+        FocusTechnique(id: 1, title: "Pomodoro", icon: "hourglass",
+                  tagIcon: "studentdesk", tag: "Works best with study tasks",
+                  steps: ["Focus for 25 minutes",
+                          "Take a 5-minute break",
+                          "After 4 rounds, take a longer break"],
+                  footer: "Short sprints make big tasks feel lighter.")
+    ]
+}
+
+// MARK: - Tab bar
+struct TaskTabView: View {
+    var body: some View {
+        TabView {
+            NavigationStack { NewTaskView() }
+                .tabItem { Label("Home", systemImage: "house") }
+            Text("Tasks")
+                .tabItem { Label("Tasks", systemImage: "list.clipboard") }
+            Text("Badges")
+                .tabItem { Label("Badges", systemImage: "trophy") }
+        }
+        .tint(Color("DeepPlum"))
+    }
+}
+
+// MARK: - New task screen
 struct NewTaskView: View {
-    @State private var viewModel = NewTaskViewModel()
+    @Environment(\.dismiss) private var dismiss
+    @State private var visibleID: Int? = 0
+    @State private var selectedID: Int?
+    @State private var taskName = ""
 
     /// Called when the user taps Next, with the task name and the chosen technique.
     var onNext: (String, Technique) -> Void = { _, _ in }
 
-    /// Card size from the design (239 × 247). Grows with Dynamic Type so the text fits.
-    @ScaledMetric(relativeTo: .body) private var cardWidth: CGFloat = 239
-    @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 247
+    private var isTaskEmpty: Bool {
+        taskName.trimmingCharacters(in: .whitespaces).isEmpty
+    }
 
     var body: some View {
-        // One layout, built once: the content is at least as tall as the screen, so the cards
-        // sit in the middle when there's room, and it scrolls when there isn't (keyboard open,
-        // very large text). Built once matters: two copies would swap when the keyboard opens,
-        // replacing the text field and closing the keyboard again.
-        GeometryReader { screen in
-            ScrollView {
-                content
-                    .frame(minHeight: screen.size.height)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
-        }
-        // Inside a tab, 12 above the tab bar. That lines it up with the session's buttons, which sit
-        // 60 above the screen bottom because the session covers the tab bar.
-        .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: "Next") {
-                // Card 0 is Pomodoro, card 1 is Break-down.
-                onNext(viewModel.title, viewModel.selectedIndex == 1 ? .breakdown : .pomodoro)
-            }
-            .disabled(!viewModel.canStart)
-            .opacity(viewModel.canStart ? 1 : 0.4)
-            .padding(.horizontal)
-            .padding(.top, 8)
-            .padding(.bottom, 12)
-            .background(Color.appBackground)
-        }
-        .background(Color.appBackground)
-        .navigationBarTitleDisplayMode(.inline)
-    }
+        ScrollView {
+            VStack(spacing: 24) {
+                Text("What do you want to start?")
+                    .font(.title2.bold())
+                    .foregroundStyle(Color("BlackC"))
+                    .padding(.top, selectedID == nil ? 110 : 60)
 
-    private var content: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("What do you want to start?")
-                .font(.title2.bold())
-                .foregroundStyle(Color.appInk)
-                .accessibilityAddTraits(.isHeader)
-
-            // The only place the task's name is typed; the next screens show it read-only.
-            PomodoroRowCard {
-                TextField("Clean my room", text: $viewModel.title)
-                    .font(.body)
-                    .submitLabel(.done)
-                    .padding(.vertical, 3)
-                    .accessibilityLabel("Task")
-            }
-            .padding(.top, 24)
-
-            // Equal space above and below the cards keeps them in the middle.
-            Spacer(minLength: 32)
-
-            carousel
-
-            pageDots
-                .padding(.top, 12)
-
-            Spacer(minLength: 16)
-        }
-        .padding(.horizontal)
-        .padding(.top, 8)          // same top spacing as every screen in the flow
-        .padding(.bottom)
-    }
-
-    private var carousel: some View {
-        GeometryReader { geometry in
-            // Never wider than the screen, even with very large text.
-            let width = min(cardWidth, geometry.size.width - 64)
-            ScrollView(.horizontal) {
-                HStack(spacing: 16) {
-                    TechniqueCard(title: "Pomodoro",
-                                  icon: "hourglass",
-                                  hintIcon: "studentdesk",
-                                  hint: "Works best with study tasks",
-                                  steps: ["Focus for 25 minutes",
-                                          "Take a 5-minute break",
-                                          "After 4 rounds, take a longer break"],
-                                  footer: "Short sprints make big tasks feel lighter.",
-                                  isSelected: viewModel.selectedIndex == 0,
-                                  size: CGSize(width: width, height: cardHeight))
-                        .id(0)
-
-                    TechniqueCard(title: "Break-down tasks",
-                                  icon: "list.clipboard",
-                                  hintIcon: "clock",
-                                  hint: "Works best with daily tasks",
-                                  steps: ["Split your task into small steps",
-                                          "Start with the easiest one",
-                                          "Check off each step as you finish it"],
-                                  footer: "Small steps make starting easier.",
-                                  isSelected: viewModel.selectedIndex == 1,
-                                  size: CGSize(width: width, height: cardHeight))
-                        .id(1)
+                // Sliding cards
+                ScrollView(.horizontal) {
+                    HStack(spacing: 16) {
+                        ForEach(FocusTechnique.all) { technique in
+                            TaskFlipCard(technique: technique,
+                                     isSelected: selectedID == technique.id) {
+                                withAnimation { selectedID = technique.id }
+                            }
+                            .id(technique.id)
+                            // The card in view is bigger than its neighbour
+                            .scrollTransition(.interactive, axis: .horizontal) { card, phase in
+                                card.scaleEffect(1 - min(abs(phase.value), 1) * 0.15)
+                            }
+                        }
+                    }
+                    .scrollTargetLayout()
                 }
-                .scrollTargetLayout()
-            }
-            .scrollTargetBehavior(.viewAligned)
-            .scrollPosition(id: $viewModel.selectedIndex)
-            .scrollIndicators(.hidden)
-            .scrollClipDisabled()
-            // Centers the selected card on any screen width (was a fixed 77, right only for one phone size).
-            .contentMargins(.horizontal, (geometry.size.width - width) / 2, for: .scrollContent)
-        }
-        // The card's height plus the DarkCard padding.
-        .frame(height: cardHeight + 40)
-        .padding(.horizontal, -16)   // run edge to edge past the screen padding
-    }
+                .contentMargins(.horizontal, 48, for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $visibleID)
+                .scrollIndicators(.hidden)
+                // Lets the flip animation draw outside the scroll area
+                .scrollClipDisabled()
 
-    // Same dots as the Pomodoro setup screen.
-    private var pageDots: some View {
-        HStack(spacing: 6) {
-            ForEach(0..<2) { index in
-                Circle()
-                    .fill(index == viewModel.selectedIndex ? Color.appInk : Color.appGray.opacity(0.3))
-                    .frame(width: 6, height: 6)
+                if selectedID == 1 {
+                    VStack(spacing: 16) {
+                        TextField("Write your task", text: $taskName)
+                            .padding()
+                            .foregroundStyle(Color("BlackC"))
+                            .background(Color("WhiteC"), in: RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12)
+                                .stroke(Color("GreyC").opacity(0.4)))
+                    }
+                    .padding(.horizontal, 16)
+                } else if selectedID == nil {
+                    // Page dots
+                    HStack(spacing: 8) {
+                        ForEach(FocusTechnique.all) { technique in
+                            Circle()
+                                .fill(visibleID == technique.id ? Color("BlackC") : Color("GreyC").opacity(0.5))
+                                .frame(width: 7, height: 7)
+                        }
+                    }
+                }
+            }
+            .padding(.bottom)
+        }
+        // Next stays at the bottom, like on the focus screen
+        .safeAreaInset(edge: .bottom) {
+            if let selectedID {
+                Button {
+                    // Break-down needs no text; Pomodoro sends the task name
+                    if selectedID == 0 {
+                        onNext("", .breakdown)
+                    } else {
+                        onNext(taskName.trimmingCharacters(in: .whitespaces), .pomodoro)
+                    }
+                } label: {
+                    Text("Next")
+                        .font(.headline)
+                        .foregroundStyle(Color("DarkPlum"))
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color("PurpleC"),
+                                    in: RoundedRectangle(cornerRadius: 12))
+                }
+                .disabled(selectedID == 1 && isTaskEmpty)
+                .opacity(selectedID == 1 && isTaskEmpty ? 0.5 : 1)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 12)
             }
         }
-        .frame(maxWidth: .infinity)
-        .accessibilityHidden(true)   // the selected card already says "Selected"
+        .background(Color("WhiteC"))
+        .navigationBarBackButtonHidden()
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Back", systemImage: "chevron.left") { dismiss() }
+            }
+        }
+        // Swiping away from the chosen card clears the choice
+        .onChange(of: visibleID) { _, newValue in
+            if newValue != selectedID {
+                withAnimation { selectedID = nil }
+            }
+        }
     }
 }
 
-struct TechniqueCard: View {
-    let title: String
-    let icon: String
-    let hintIcon: String
-    let hint: String
-    let steps: [String]
-    let footer: String
+// MARK: - Flip card
+struct TaskFlipCard: View {
+    let technique: FocusTechnique
     let isSelected: Bool
-    /// Set by the carousel, so the card grows with Dynamic Type and fits the screen.
-    var size = CGSize(width: 239, height: 247)
+    let onSelect: () -> Void
     @State private var isFlipped = false
-
-    /// The big decorative icon also grows with the text size.
-    @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 80
 
     var body: some View {
         ZStack {
             front
                 .opacity(isFlipped ? 0 : 1)
-                .accessibilityHidden(isFlipped)    // VoiceOver reads only the side you can see
+                .allowsHitTesting(!isFlipped)
             back
-                .opacity(isFlipped ? 1 : 0)
+                // Counter-rotate so the text isn't mirrored
                 .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
-                .accessibilityHidden(!isFlipped)
+                .opacity(isFlipped ? 1 : 0)
+                .allowsHitTesting(isFlipped)
         }
-        .overlay(
-            // Same corners as DarkCard (24), so the outline follows the card's edge.
-            RoundedRectangle(cornerRadius: 24)
-                .strokeBorder(Color.appAccent, lineWidth: isSelected ? 2.5 : 0)
-        )
-        .rotation3DEffect(.degrees(isFlipped ? 180 : 0),
-                          axis: (x: 0, y: 1, z: 0),
-                          perspective: 0.4)
-        .animation(.easeInOut(duration: 0.5), value: isFlipped)
-
-        .scaleEffect(isSelected ? 1 : 0.88)
-        .animation(.easeInOut(duration: 0.25), value: isSelected)
+        .padding(22)
+        .frame(width: 280, height: 330)
+        .background(Color("DarkPlum"), in: RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18)
+            .stroke(isSelected ? Color("PurpleC") : Color("GreyC").opacity(0.25),
+                    lineWidth: isSelected ? 3 : 1))
+        .contentShape(RoundedRectangle(cornerRadius: 18))
+        .onTapGesture(perform: onSelect)
+        .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
     }
 
-    var front: some View {
-        DarkCard {
-            VStack(alignment: .leading) {
-                HStack(alignment: .top) {
-                    Text(title)
-                        .font(.title3.bold())
-                        .accessibilityAddTraits(isSelected ? .isSelected : [])
-                    Spacer()
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.5)) {
-                            isFlipped = true
-                        }
-                    } label: {
-                        Image(systemName: "info.circle")
-                            .font(.title2)
-                            .frame(width: 44, height: 44, alignment: .topTrailing)   // Apple's minimum tap size
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel("How \(title) works")
-                }
-
-                Spacer()
-
-                HStack(spacing: 8) {
-                    Image(systemName: hintIcon)
-                        .accessibilityHidden(true)
-                    Text(hint)
-                        .font(.caption)
-                }
-            }
-            .overlay {
-                Image(systemName: icon)
-                    .font(.system(size: iconSize))
-                    .accessibilityHidden(true)   // decorative
-            }
-            .foregroundStyle(Color.appAccent)
-            .frame(height: size.height)
-        }
-        .frame(width: size.width)
+    private func flip() {
+        withAnimation(.easeInOut(duration: 0.5)) { isFlipped.toggle() }
     }
 
-    var back: some View {
-        DarkCard {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Text("How it works")
-                        .font(.title3.bold())
-                    Spacer()
-
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.5)) {
-                            isFlipped = false
-                        }
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.title3)
-                            .frame(width: 44, height: 44, alignment: .topTrailing)   // Apple's minimum tap size
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel("Close")
-                }
-
-                .foregroundStyle(Color.appAccent)
-
-                ForEach(steps.indices, id: \.self) { index in
-                    HStack(alignment: .top, spacing: 10) {
-                        Text("\(index + 1)")
-                            .font(.caption.bold())
-                            .foregroundStyle(Color.appInk)
-                            .frame(width: 22, height: 22)
-                            .background(Color.appAccent, in: Circle())
-                        Text(steps[index])
-                            .font(.subheadline)
-                    }
-                }
-
+    private var front: some View {
+        VStack(alignment: .leading) {
+            HStack(alignment: .top) {
+                Text(technique.title).font(.title.bold())
                 Spacer()
-
-                Text(footer)
-                    .font(.caption)
-                    .foregroundStyle(Color.appAccent)
-                    .frame(maxWidth: .infinity)
+                Button(action: flip) {
+                    Image(systemName: "info.circle").font(.title2)
+                }
+                .accessibilityLabel("How it works")
             }
-            .frame(height: size.height)
+            Spacer()
+            Label(technique.tag, systemImage: technique.tagIcon)
+                .font(.footnote)
         }
-        .frame(width: size.width)
+        // Centered on the card, so the title length doesn't move it
+        .overlay {
+            Image(systemName: technique.icon)
+                .font(.system(size: 100))
+        }
+        .foregroundStyle(Color.taskLavender)
+    }
+
+    private var back: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack {
+                Text("How it works").font(.title2.bold())
+                Spacer()
+                Button(action: flip) {
+                    Image(systemName: "xmark").font(.title3)
+                }
+                .accessibilityLabel("Close")
+            }
+            .foregroundStyle(Color("PurpleC"))
+
+            ForEach(Array(technique.steps.enumerated()), id: \.offset) { index, step in
+                HStack(alignment: .top, spacing: 12) {
+                    Text("\(index + 1)")
+                        .font(.footnote.bold())
+                        .foregroundStyle(.white)
+                        .frame(width: 24, height: 24)
+                        .background(Color("PurpleC"), in: Circle())
+                    Text(step)
+                        .font(.callout)
+                        .foregroundStyle(.white)
+                }
+            }
+            Spacer()
+            Text(technique.footer)
+                .font(.caption)
+                .foregroundStyle(Color("PurpleC"))
+                .frame(maxWidth: .infinity)
+        }
     }
 }
 
 #Preview {
-    NavigationStack {
-        NewTaskView()
-    }
+    TaskTabView()
 }
