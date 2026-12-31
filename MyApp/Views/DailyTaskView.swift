@@ -17,14 +17,17 @@ struct DailyTaskView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(viewModel.task.title)
-                    .font(.body)
-                    .foregroundStyle(Color.appInk.opacity(0.6))
+                    .font(.title2.bold())
+                    .foregroundStyle(Color.appInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(16)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
 
                 ForEach(viewModel.doneSteps) { step in
-                    dashedRow(step.title)
+                    Button {
+                        withAnimation { viewModel.goBack(to: step) }
+                    } label: {
+                        dashedRow(step.title)
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 if let step = viewModel.currentStep {
@@ -72,6 +75,9 @@ struct DailyTaskView: View {
                     .transition(.opacity)
             }
         }
+            
+        .navigationBarBackButtonHidden(viewModel.isAllDone)
+            
     }
     
     

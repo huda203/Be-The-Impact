@@ -18,11 +18,9 @@ struct AllDoneView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(viewModel.task.title)
-                .font(.body)
-                .foregroundStyle(Color.appInk.opacity(0.6))
+                .font(.title2.bold())
+                .foregroundStyle(Color.appInk)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(16)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
 
             ForEach(Array(viewModel.steps.enumerated()), id: \.element.id) { index, step in
                 HStack(spacing: 12) {
