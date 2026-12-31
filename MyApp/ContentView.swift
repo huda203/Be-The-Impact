@@ -67,7 +67,7 @@ struct NewTaskFlow: View {
 }
 
 /// What the New task screen picked: the name and the technique.
-private struct NewTaskChoice: Hashable {
+ struct NewTaskChoice: Hashable {
     let title: String
     let technique: Technique
 }
