@@ -110,11 +110,11 @@ struct PomodoroSessionView: View {
         .onChange(of: viewModel.isShowingNudge) { _, isShowing in
             if isShowing { AccessibilityNotification.Announcement(viewModel.nudgeText).post() }
         }
-        .alert("End session", isPresented: $viewModel.isConfirmingEnd) {
+        .alert("Stop session", isPresented: $viewModel.isConfirmingEnd) {
             Button("Keep going", role: .cancel) { }
             // ✕ leaves without a summary in both styles. Flexible's summary is behind "Done".
             // Saves where the user stopped, so ▶ on My Tasks can continue it.
-            Button("End session", role: .destructive) {
+            Button("Stop session", role: .destructive) {
                 viewModel.saveProgressForLater()
                 dismiss()
                 backToHome()
@@ -126,9 +126,9 @@ struct PomodoroSessionView: View {
         .sheet(isPresented: $isWritingDistraction) {
             DistractionSheet(alreadySaved: viewModel.sessionDistractions) { viewModel.saveDistraction($0) }
         }
-        .alert("End session", isPresented: $isConfirmingDone) {
+        .alert("Stop session", isPresented: $isConfirmingDone) {
             Button("Keep going", role: .cancel) { }
-            Button("End") { viewModel.finish() }
+            Button("Stop") { viewModel.finish() }
         } message: {
             Text("You'll see how long you focused. Your task stays on your list.")
         }
@@ -156,7 +156,7 @@ struct PomodoroSessionView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("End session")
+                .accessibilityLabel("Stop session")
             }
             Spacer()
         }

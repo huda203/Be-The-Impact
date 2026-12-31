@@ -18,7 +18,9 @@ struct DistractionSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
-
+    /// True while the keyboard is up for the text field. Set by tapping anywhere in the box.
+    @FocusState private var isTyping: Bool
+    
     /// Quick picks: tapping one fills in the note.
     private static let quickPicks = ["Phone", "Snack", "Message", "Idea"]
 
@@ -58,11 +60,12 @@ struct DistractionSheet: View {
                         TextField("Text Sara back", text: $text)
                             .font(.body.weight(.semibold))
                             .foregroundStyle(Color.appInk)
+                            .focused($isTyping)
                             .submitLabel(.done)
                             .onSubmit(save)
                             .accessibilityLabel("Distraction")
                         Spacer(minLength: 12)
-                        Text("Type it or pick one below")
+                        //Text("Type it or pick one below")
                             .font(.caption)
                             .foregroundStyle(Color.appGray)
                             .accessibilityHidden(true)
@@ -70,6 +73,10 @@ struct DistractionSheet: View {
                     .padding(16)
                     .frame(minHeight: 96, alignment: .topLeading)
                     .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                    // The whole box opens the keyboard, not just the first line:
+                    // in testing, people tapped the empty part of the box.
+                    .contentShape(RoundedRectangle(cornerRadius: 14))
+                    .onTapGesture { isTyping = true }
                     .padding(.top, 24)
 
                     // Side by side like the design; scrolls sideways if the text is very large.
