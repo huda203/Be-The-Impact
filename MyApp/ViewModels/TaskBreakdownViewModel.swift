@@ -40,6 +40,13 @@ final class TaskBreakdownViewModel {
             task.isDone = true
         }
     }
+    
+    func goBack(to step: TaskStep) {
+        for doneStep in doneSteps where doneStep.order >= step.order {
+            doneStep.isDone = false
+        }
+    }
+    
  }
 
 
