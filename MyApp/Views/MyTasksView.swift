@@ -12,15 +12,27 @@ struct MyTasksView: View {
     // 0 = Pomodoro ، 1 = Breaking down
     @State private var selectedTab = 0
 
-    // كل المهام المحفوظة، الأحدث أول
     @Query(sort: \TaskItem.createdAt, order: .reverse) private var tasks: [TaskItem]
+    @Environment(\.modelContext) private var modelContext
+
+    // 🏀 المهمة اللي ضغطنا عليها عشان نفتح تفاصيلها
+    @State private var selectedTask: TaskItem?
+
+    // 🏀 المهمة اللي بنحذفها، وهل نعرض رسالة التأكيد
+    @State private var taskToDelete: TaskItem?
+    @State private var showDeleteAlert = false
+
+    // المهام المنجزة فقط
+    var doneTasks: [TaskItem] {
+        tasks.filter { task in task.isDone }
+    }
 
     var pomodoroTasks: [TaskItem] {
-        tasks.filter { $0.technique == .pomodoro }
+        doneTasks.filter { task in task.technique == .pomodoro }
     }
 
     var breakdownTasks: [TaskItem] {
-        tasks.filter { $0.technique == .breakdown }
+        doneTasks.filter { task in task.technique == .breakdown }
     }
 
     var body: some View {
@@ -36,36 +48,75 @@ struct MyTasksView: View {
             }
             .pickerStyle(.segmented)
 
-            ScrollView {
-                VStack(spacing: 16) {
-                    if selectedTab == 0 {
-                        if pomodoroTasks.isEmpty {
-                            emptyView(icon: "timer",
-                                      title: "No Pomodoro tasks yet",
-                                      message: "Add a task and focus in short rounds with breaks.")
-                        } else {
-                            ForEach(pomodoroTasks) { task in
-                                pomodoroCard(task)
-                            }
-                        }
+            List {
+                if selectedTab == 0 {
+                    if pomodoroTasks.isEmpty {
+                        emptyView(icon: "timer",
+                                  title: "No finished Pomodoro tasks",
+                                  message: "Tasks you finish will show up here.")
+                            .cardRow()
                     } else {
-                        if breakdownTasks.isEmpty {
-                            emptyView(icon: "sparkles",
-                                      title: "Nothing to break down",
-                                      message: "Tell us a big task and we will split it into small steps.")
-                        } else {
-                            ForEach(breakdownTasks) { task in
-                                breakdownCard(task)
-                            }
+                        ForEach(pomodoroTasks) { task in
+                            pomodoroCard(task)
+                                .cardRow()
+                                .onTapGesture { selectedTask = task }
+                                .swipeToDelete { askToDelete(task) }
+                        }
+                    }
+                } else {
+                    if breakdownTasks.isEmpty {
+                        emptyView(icon: "sparkles",
+                                  title: "No finished tasks yet",
+                                  message: "Tasks you finish will show up here.")
+                            .cardRow()
+                    } else {
+                        ForEach(breakdownTasks) { task in
+                            breakdownCard(task)
+                                .cardRow()
+                                .onTapGesture { selectedTask = task }
+                                .swipeToDelete { askToDelete(task) }
                         }
                     }
                 }
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
         }
         .padding(.horizontal, 24)
         .padding(.top, 16)
         .background(Color.appBackground.ignoresSafeArea())
-     
+        // 🏀 يفتح صفحة التفاصيل لما selectedTask يتغير
+        .navigationDestination(item: $selectedTask) { task in
+            TaskDetailView(task: task)
+        }
+        // 🏀 رسالة التأكيد قبل الحذف
+        .alert("Delete task?", isPresented: $showDeleteAlert) {
+            Button("Delete", role: .destructive) {
+                if let task = taskToDelete {
+                    delete(task)
+                }
+                taskToDelete = nil
+            }
+            Button("Cancel", role: .cancel) {
+                taskToDelete = nil
+            }
+        } message: {
+            Text("Its steps and notes will be deleted too.")
+        }
+    }
+
+    // نحفظ المهمة ونعرض الـ Alert
+    private func askToDelete(_ task: TaskItem) {
+        taskToDelete = task
+        showDeleteAlert = true
+    }
+
+    // الحذف الفعلي (الخطوات والملاحظات تنحذف معها)
+    private func delete(_ task: TaskItem) {
+        withAnimation {
+            modelContext.delete(task)
+            try? modelContext.save()
+        }
     }
 
     // الحالة الفاضية
@@ -90,61 +141,79 @@ struct MyTasksView: View {
         .padding(.top, 60)
     }
 
-    // كرت بومودورو
+    // كرت بومودورو منجز
     func pomodoroCard(_ task: TaskItem) -> some View {
         LightCard {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(task.title)
                         .font(.headline)
-                    Text("\(task.focusMinutes) min focus · \(task.breakMinutes) min break")
+                    if task.pomodoroStyle == .flexible {
+                        Text("Flexible Pomodoro")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("\(task.rounds) rounds · \(task.focusMinutes) min focus · \(task.breakMinutes) min break")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                Spacer()
+
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.title)
+                    .foregroundStyle(Color.appInk)
+            }
+        }
+    }
+
+    // كرت تقسيم منجز
+    func breakdownCard(_ task: TaskItem) -> some View {
+        LightCard {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(task.title)
+                        .font(.headline)
+                    Text("\(task.steps.count) steps")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
 
                 Spacer()
 
-                Text("\(task.rounds) rounds")
-                    .font(.footnote.bold())
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.appGray, in: Capsule())
-
-         /*       Image(systemName: task.isDone ? "checkmark.circle.fill" : "play.circle.fill")
+                Image(systemName: "sparkles")
+                    .foregroundStyle(Color.appAccent)
+                Image(systemName: "checkmark.circle.fill")
                     .font(.title)
-                    .foregroundStyle(Color.appInk)*/
-                ContinuePomodoroButton(task: task)
-            }
-        }
-    }
-
-    // كرت تقسيم المهام
-    func breakdownCard(_ task: TaskItem) -> some View {
-        let stepsDone = task.steps.filter { $0.isDone }.count
-        let stepsTotal = task.steps.count
-
-        return LightCard {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text(task.title)
-                        .font(.headline)
-                    Spacer()
-                    Image(systemName: "sparkles")
-                        .foregroundStyle(Color.appAccent)
-                }
-
-                ProgressView(value: Double(stepsDone), total: Double(max(stepsTotal, 1)))
-                    .tint(Color.appInk)
-
-                Text("\(stepsDone) of \(stepsTotal) steps")
-                    .font(.footnote.bold())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.appInk)
             }
         }
     }
 }
 
+// MARK: - Row styling
+
+private extension View {
+    // الكرت داخل الـ List: بدون خطوط وبدون خلفية رمادية
+    func cardRow() -> some View {
+        self
+            .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+    }
+
+    // سحب لليسار يطلع زر Delete (بدون حذف بالسحب الكامل، عشان يطلع الـ Alert أول)
+    func swipeToDelete(_ action: @escaping () -> Void) -> some View {
+        swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button("Delete", systemImage: "trash", role: .destructive, action: action)
+        }
+    }
+}
+
 #Preview {
-    MyTasksView()
-        .modelContainer(previewContainer)
+    NavigationStack {
+        MyTasksView()
+    }
+    .modelContainer(previewContainer)
 }
