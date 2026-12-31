@@ -24,6 +24,30 @@ struct AddTaskButton: View {
     }
 }
 
+// يضيف زر + تحت على اليمين لأي صفحة، ويفتح صفحة New task
+struct AddTaskButtonModifier: ViewModifier {
+    @State private var showNewTask = false
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .bottomTrailing) {
+                AddTaskButton {
+                    showNewTask = true
+                }
+                .padding(22)
+            }
+            .navigationDestination(isPresented: $showNewTask) {
+                NewTaskFlow()
+            }
+    }
+}
+
+extension View {
+    func addTaskButton() -> some View {
+        modifier(AddTaskButtonModifier())
+    }
+}
+
 #Preview {
     AddTaskButton {
         print("Plus tapped")

@@ -108,10 +108,16 @@ struct MainTabView: View {
                 }
             }
             Tab("Tasks", systemImage: "list.clipboard") {
-                NavigationStack { MyTasksView() }
+                NavigationStack {
+                    MyTasksView()
+                        .addTaskButton()
+                }
             }
             Tab("Badges", systemImage: "trophy") {
-                NavigationStack { BadgesView() }
+                NavigationStack {
+                    BadgesView()
+                        .addTaskButton()
+                }
             }
             
         }
