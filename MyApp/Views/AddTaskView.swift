@@ -17,6 +17,7 @@ struct AddTaskView: View {
     @State private var toArabic: TranslationSession.Configuration?
     @State private var englishSteps: [String] = []
     @Environment(\.modelContext) private var context
+    @Environment(\.backToHome) private var backToHome
     private let ai = TaskBreakdownAI()
     var isArabic: Bool {
         Locale.current.language.languageCode == "ar"
@@ -56,6 +57,7 @@ struct AddTaskView: View {
         .background(Color.appBackground)
         .navigationDestination(item: $createdTask) { task in
             DailyTaskView(viewModel: TaskBreakdownViewModel(task: task))
+                .environment(\.backToHome, backToHome)
         }
         
         .translationTask(toEnglish) { session in

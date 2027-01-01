@@ -88,6 +88,7 @@ struct QuickTasksView: View {
     @State private var selectedTask: QuickTask?
     @State private var createdTask: TaskItem?
     @Environment(\.modelContext) private var context
+    @Environment(\.backToHome) private var backToHome
     var body: some View {
         VStack(alignment: .leading, spacing: 28) {
             Text("What do you want to do?")
@@ -119,8 +120,8 @@ struct QuickTasksView: View {
                 
                 NavigationLink {
                     AddTaskView()
-                } label: {
-                    Image(systemName: "plus")
+                        .environment(\.backToHome, backToHome)
+                } label: {                    Image(systemName: "plus")
                         .font(.title3)
                         .foregroundStyle(Color.appInk)
                         .frame(width: 44, height: 44)
@@ -148,6 +149,7 @@ struct QuickTasksView: View {
         .background(Color.appBackground)
         .navigationDestination(item: $createdTask) { task in
             DailyTaskView(viewModel: TaskBreakdownViewModel(task: task))
+                .environment(\.backToHome, backToHome)
         }
        
     }

@@ -85,8 +85,7 @@ struct HomeView: View {
                 FocusStyleFlow(taskName: choice.title)
                     .environment(\.backToHome, BackToHomeAction { newTask = nil })
             case .breakdown:
-                BreakdownFlow(taskName: choice.title)
-                    .environment(\.backToHome, BackToHomeAction { newTask = nil })
+                QuickTasksView()                    .environment(\.backToHome, BackToHomeAction { newTask = nil })
             }
         }
         // 🆕 زر + ← يفتح NewTaskFlow كامل
@@ -101,6 +100,7 @@ struct HomeView: View {
         // Break-down ← يفتح الخطوات
         .navigationDestination(item: $breakdownTask) { task in
             DailyTaskView(viewModel: TaskBreakdownViewModel(task: task))
+                .environment(\.backToHome, BackToHomeAction { breakdownTask = nil })
         }
     }
 
