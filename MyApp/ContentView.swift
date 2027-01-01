@@ -59,8 +59,7 @@ struct NewTaskFlow: View {
                     // Clearing the choice closes every screen after New task.
                     .environment(\.backToHome, BackToHomeAction { newTask = nil })
             case .breakdown:
-                BreakdownFlow(taskName: choice.title)
-                    .environment(\.backToHome, BackToHomeAction { newTask = nil })
+                QuickTasksView()                    .environment(\.backToHome, BackToHomeAction { newTask = nil })
             }
         }
     }

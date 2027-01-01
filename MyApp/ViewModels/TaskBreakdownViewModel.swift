@@ -36,9 +36,9 @@ final class TaskBreakdownViewModel {
         currentStep?.isDone = true
         
         
-        if isAllDone {
-            task.isDone = true
-        }
+        //if isAllDone {
+          //  task.isDone = true
+        //}
     }
     
     func goBack(to step: TaskStep) {

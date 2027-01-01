@@ -47,9 +47,11 @@ struct YouDidItView: View {
             Spacer()
 
             PrimaryButton(title: "Done") {
-                // بعدين: يرجع للـ Home
-                dismiss()
+                viewModel.task.isDone = true
                 backToHome()
+                // بعدين: يرجع للـ Home
+                //dismiss()
+                //backToHome()
             }
         }
         .padding()
