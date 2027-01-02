@@ -10,10 +10,9 @@ import SwiftData
 
 struct QuickTask: Identifiable {
     let id = UUID()
-    let title: String
+    let title: LocalizedStringResource
     let icon: String
-    let steps: [String]
-}
+    let steps: [LocalizedStringResource]}
 
 extension QuickTask {
     static let all: [QuickTask] = [
@@ -77,10 +76,9 @@ extension QuickTask {
     func makeTaskItem() -> TaskItem {
         var taskSteps: [TaskStep] = []
         for (index, step) in steps.enumerated() {
-            taskSteps.append(TaskStep(title: step, order: index))
+            taskSteps.append(TaskStep(title: String(localized: step), order: index))
         }
-        return TaskItem(title: title, technique: .breakdown, steps: taskSteps)
-    }
+        return TaskItem(title: String(localized: title), technique: .breakdown, steps: taskSteps)    }
 }
 
 struct QuickTasksView: View {
@@ -133,7 +131,7 @@ struct QuickTasksView: View {
             
             Spacer()
             
-            PrimaryButton(title: "Break it down") {
+            PrimaryButton(title: String(localized: "Break it down")) {
                 if let task = selectedTask {
                     let item = task.makeTaskItem()
                     context.insert(item)

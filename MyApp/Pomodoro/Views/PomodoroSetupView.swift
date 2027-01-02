@@ -48,8 +48,7 @@ struct PomodoroSetupView: View {
         // action per view; the second choice gets a quieter style, like "Set Up Later").
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 4) {
-                PrimaryButton(title: "Start focusing") {
-                    activeSession = viewModel.startSession(saveIn: modelContext)
+                PrimaryButton(title: String(localized: "Start focusing")) {                    activeSession = viewModel.startSession(saveIn: modelContext)
                 }
                 .opacity(viewModel.canStart ? 1 : 0.4)
                 SaveForLaterButton {
@@ -109,8 +108,7 @@ struct PomodoroSetupView: View {
 
     /// The task's name is the title (what they're starting), the question is the subtitle.
     private var header: some View {
-        SetupHeader(taskTitle: viewModel.taskTitle, subtitle: "How long do you want to focus?")
-    }
+        SetupHeader(taskTitle: viewModel.taskTitle, subtitle: String(localized: "How long do you want to focus?"))    }
 
     /// Swipe or tap a card to pick it; the centered card is the selected one.
     private var presetCarousel: some View {

@@ -23,7 +23,7 @@ struct TaskDetailView: View {
                 LightCard {
                     VStack(spacing: 12) {
                         infoRow(label: "Technique",
-                                value: task.technique == .pomodoro ? "Pomodoro" : "Breaking down")
+                                value: task.technique == .pomodoro ? String(localized: "Pomodoro") : String(localized: "Breaking down"))
                         infoRow(label: "Created",
                                 value: task.createdAt.formatted(date: .abbreviated, time: .shortened))
                     }
@@ -34,11 +34,11 @@ struct TaskDetailView: View {
                     LightCard {
                         VStack(spacing: 12) {
                             if task.pomodoroStyle == .flexible {
-                                infoRow(label: "Style", value: "Flexible")
+                                infoRow(label: "Style", value: String(localized: "Flexible"))
                             } else {
                                 infoRow(label: "Rounds", value: "\(task.rounds)")
-                                infoRow(label: "Focus", value: "\(task.focusMinutes) min")
-                                infoRow(label: "Break", value: "\(task.breakMinutes) min")
+                                infoRow(label: "Focus", value: String(localized: "\(task.focusMinutes) min"))
+                                infoRow(label: "Break", value: String(localized: "\(task.breakMinutes) min"))
                             }
                         }
                     }
@@ -78,7 +78,7 @@ struct TaskDetailView: View {
     }
 
     // سطر: الاسم يسار والقيمة يمين
-    func infoRow(label: String, value: String) -> some View {
+    func infoRow(label: LocalizedStringKey, value: String) -> some View {
         HStack {
             Text(label)
                 .foregroundStyle(.secondary)
@@ -88,7 +88,7 @@ struct TaskDetailView: View {
         }
     }
 
-    func sectionTitle(_ text: String) -> some View {
+    func sectionTitle(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(.title3.bold())
             .foregroundStyle(Color.appInk)

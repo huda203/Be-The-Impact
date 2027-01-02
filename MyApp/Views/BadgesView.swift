@@ -45,7 +45,7 @@ struct BadgesView: View {
                                 .frame(width: 64, height: 64)
                                 .background(badge.isUnlocked ? Color.appAccent : Color.appGray, in: Circle())
 
-                            Text(badge.title)
+                            Text(LocalizedStringKey(badge.title))
                                 .font(.footnote.weight(.semibold))
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2)

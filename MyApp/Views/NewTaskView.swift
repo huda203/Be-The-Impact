@@ -195,7 +195,7 @@ struct TaskFlipCard: View {
     private var front: some View {
         VStack(alignment: .leading) {
             HStack(alignment: .top) {
-                Text(technique.title).font(.title.bold())
+                Text(LocalizedStringKey(technique.title)).font(.title.bold())
                 Spacer()
                 Button(action: flip) {
                     Image(systemName: "info.circle").font(.title2)
@@ -203,8 +203,7 @@ struct TaskFlipCard: View {
                 .accessibilityLabel("How it works")
             }
             Spacer()
-            Label(technique.tag, systemImage: technique.tagIcon)
-                .font(.footnote)
+            Label(LocalizedStringKey(technique.tag), systemImage: technique.tagIcon)                .font(.footnote)
         }
         // Centered on the card, so the title length doesn't move it
         .overlay {
@@ -233,14 +232,13 @@ struct TaskFlipCard: View {
                         .foregroundStyle(.white)
                         .frame(width: 24, height: 24)
                         .background(Color("PurpleC"), in: Circle())
-                    Text(step)
+                    Text(LocalizedStringKey(step))
                         .font(.callout)
                         .foregroundStyle(.white)
                 }
             }
             Spacer()
-            Text(technique.footer)
-                .font(.caption)
+            Text(LocalizedStringKey(technique.footer))                .font(.caption)
                 .foregroundStyle(Color("PurpleC"))
                 .frame(maxWidth: .infinity)
         }

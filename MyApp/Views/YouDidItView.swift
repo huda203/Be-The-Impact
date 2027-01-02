@@ -46,7 +46,7 @@ struct YouDidItView: View {
 
             Spacer()
 
-            PrimaryButton(title: "Done") {
+            PrimaryButton(title: String(localized: "Done")) {
                 viewModel.task.isDone = true
                 backToHome()
                 // بعدين: يرجع للـ Home
