@@ -55,13 +55,6 @@ struct BadgesView: View {
                 }
             }
 
-            // زر تجربة مؤقت (احذفيه قبل الـ PR)
-            PrimaryButton(title: "Test: finish a Pomodoro task") {
-                let task = TaskItem(title: "Test", technique: .pomodoro)
-                task.isDone = true
-                context.insert(task)
-            }
-
             Spacer()
         }
         .padding(.horizontal, 24)
@@ -74,6 +67,10 @@ struct BadgesView: View {
         }
         // كل ما يتغير عدد المهام المنتهية
         .onChange(of: doneCount) {
+            viewModel.update(badges: badges, tasks: tasks)
+        }
+        // أول مرة: لما تنضاف البادجز الستة، نحدّث القفل والفتح
+        .onChange(of: badges.count) {
             viewModel.update(badges: badges, tasks: tasks)
         }
     }
