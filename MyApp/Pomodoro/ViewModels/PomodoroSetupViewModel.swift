@@ -61,7 +61,7 @@ final class PomodoroSetupViewModel {
         return TimeInterval((focus + breaks) * 60)
     }
 
-    var totalText: String { "about \(TimeFormatting.shortDuration(totalDuration)) in total" }
+    var totalText: String { String(localized: "about \(TimeFormatting.shortDuration(totalDuration)) in total") }
 
     // MARK: Start or save
 

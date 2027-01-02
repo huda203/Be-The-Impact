@@ -140,17 +140,16 @@ struct HomeView: View {
     private func progressText(for task: TaskItem) -> String {
         if task.technique == .breakdown {
             let done = task.steps.filter { $0.isDone }.count
-            return "Step \(done + 1) of \(task.steps.count)"
+            return String(localized: "Step \(done + 1) of \(task.steps.count)")
         }
 
         // Pomodoro
-        guard let saved = task.savedProgress else { return "Not started" }
+        guard let saved = task.savedProgress else { return String(localized: "Not started") }
         let current = saved.completedRounds + 1
         if task.pomodoroStyle == .flexible {
-            return "Flexible· Round \(current)"
+            return String(localized: "Flexible· Round \(current)")
         }
-        return "Session \(current) of \(task.rounds)"
-    }
+        return String(localized: "Session \(current) of \(task.rounds)")    }
 }
 
 #Preview {

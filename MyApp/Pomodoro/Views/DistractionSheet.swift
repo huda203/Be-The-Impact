@@ -22,7 +22,7 @@ struct DistractionSheet: View {
     @FocusState private var isTyping: Bool
     
     /// Quick picks: tapping one fills in the note.
-    private static let quickPicks = ["Phone", "Snack", "Message", "Idea"]
+    private static let quickPicks = [String(localized: "Phone"), String(localized: "Snack"), String(localized: "Message"), String(localized: "Idea")]
 
     private var canSave: Bool {
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -119,8 +119,7 @@ struct DistractionSheet: View {
             }
             .scrollBounceBehavior(.basedOnSize)
 
-            PrimaryButton(title: "Save for later", action: save)
-                .disabled(!canSave)
+            PrimaryButton(title: String(localized: "Save for later"), action: save)                .disabled(!canSave)
                 .opacity(canSave ? 1 : 0.4)
                 .padding(.top, 16)
         }

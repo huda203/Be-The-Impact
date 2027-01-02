@@ -34,7 +34,7 @@ struct AddTaskView: View {
 
             Spacer()
             
-            PrimaryButton(title: isLoading ? "Thinking..." : "Break it down") {
+            PrimaryButton(title: isLoading ? String(localized: "Thinking...") : String(localized: "Break it down")) {
                 if isArabic {
                     isLoading = true
                     if toEnglish == nil {

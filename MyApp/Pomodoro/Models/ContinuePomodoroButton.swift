@@ -57,13 +57,13 @@ struct ContinuePomodoroButton: View {
     }
 
     private var continueLabel: String {
-        isFlexible ? "Continue from \(roundTime)" : "Continue with \(roundTime) left"
+        isFlexible ? String(localized: "Continue from \(roundTime)") : String(localized: "Continue with \(roundTime) left")
     }
 
     private var message: String {
         isFlexible
-            ? "You stopped after \(roundTime) of focus in this round."
-            : "You stopped round \(round) of \(task.rounds) with \(roundTime) left."
+        ? String(localized: "You stopped after \(roundTime) of focus in this round.")
+        : String(localized: "You stopped round \(round) of \(task.rounds) with \(roundTime) left.")
     }
 
     private func icon(_ name: String) -> some View {

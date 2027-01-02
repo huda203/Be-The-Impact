@@ -58,7 +58,7 @@ struct DailyTaskView: View {
         }
         // Next stays pinned at the bottom, 12 above the tab bar, like the other screens.
         .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: "Next") {
+            PrimaryButton(title: String(localized: "Next")) {
                 withAnimation {
                     viewModel.goToNextStep()
                 }

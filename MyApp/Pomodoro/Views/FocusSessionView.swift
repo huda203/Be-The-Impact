@@ -114,7 +114,7 @@ struct FocusSessionView: View {
             }
 
             if let onDone {
-                PrimaryButton(title: "Done", action: onDone)
+                PrimaryButton(title: String(localized: "Done"), action: onDone)
                     .accessibilityHint("Ends the session and shows how long you focused")
                     .padding(.top, 12)
             }
@@ -142,12 +142,12 @@ struct FocusSessionView: View {
     }
 
     private var distractedButton: some View {
-        SecondaryButton(title: "I got distracted", action: onGotDistracted)
+        SecondaryButton(title: String(localized: "I got distracted"), action: onGotDistracted)
             .accessibilityHint("Write it down for later. Your timer keeps running.")
     }
 
     private func takeBreakButton(_ action: @escaping () -> Void) -> some View {
-        PrimaryButton(title: "Take my break", action: action)
+        PrimaryButton(title: String(localized: "Take my break"), action: action)
             .disabled(!canTakeBreak)
             .opacity(canTakeBreak ? 1 : 0.4)
             .accessibilityHint(canTakeBreak ? "" : Self.takeBreakHint)

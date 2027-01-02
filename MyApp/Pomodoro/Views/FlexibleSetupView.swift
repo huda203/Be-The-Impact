@@ -65,8 +65,7 @@ struct FlexibleSetupView: View {
         // "Save for later" under the main button, as on the Classic setup.
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 4) {
-                PrimaryButton(title: "Start focusing") {
-                    modelContext.insert(task)   // saved only once the session starts
+                PrimaryButton(title: String(localized: "Start focusing")) {                    modelContext.insert(task)   // saved only once the session starts
                     activeSession = PomodoroSessionViewModel(flexibleTask: task, nudgeMinutes: nudgeMinutes)
                 }
                 .opacity(canStart ? 1 : 0.4)
@@ -90,7 +89,7 @@ struct FlexibleSetupView: View {
 
     /// The task's name is the title, the style is the subtitle.
     private var header: some View {
-        SetupHeader(taskTitle: task.title, subtitle: "Flexible Pomodoro")
+        SetupHeader(taskTitle: task.title, subtitle: String(localized: "Flexible Pomodoro"))
     }
 
     /// Saves the task with its nudge choice, without starting. ▶ on My Tasks then starts
@@ -117,9 +116,9 @@ struct FlexibleSetupView: View {
                             .frame(width: 32, height: 32)
                             .background(Color.appInk, in: Circle())
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(Self.steps[index].0)
+                            Text(LocalizedStringKey(Self.steps[index].0))
                                 .font(.subheadline.bold())
-                            Text(Self.steps[index].1)
+                            Text(LocalizedStringKey(Self.steps[index].1))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)   // passes the contrast check
                         }
@@ -161,7 +160,7 @@ struct FlexibleSetupView: View {
     }
 
     private var nudgeText: String {
-        nudgeMinutes.map { "\($0) min" } ?? "Off"
+        nudgeMinutes.map { String(localized: "\($0) min") } ?? String(localized: "Off")
     }
 }
 
