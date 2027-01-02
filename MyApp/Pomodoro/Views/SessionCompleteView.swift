@@ -64,7 +64,8 @@ struct SessionCompleteView: View {
                     .foregroundStyle(Color.appInk)
                     .accessibilityAddTraits(.isHeader)
 
-                Text("You focused on \(taskTitle) for \(TimeFormatting.shortDuration(focusDuration)), over \(rounds) \(rounds == 1 ? "round" : "rounds").")
+                // "rounds" is pluralized per language in the String Catalog.
+                Text("You focused on \(taskTitle) for \(TimeFormatting.shortDuration(focusDuration)), over \(rounds) rounds.")
                     .font(.subheadline)
                     .foregroundStyle(Color.appGray)
                     .multilineTextAlignment(.center)
@@ -83,7 +84,7 @@ struct SessionCompleteView: View {
 
             Spacer()
 
-            PrimaryButton(title: "Done", action: onDone)
+            PrimaryButton(title: String(localized: "Done"), action: onDone)
                 .opacity(showsText ? 1 : 0)
         }
         .onAppear(perform: playEntrance)

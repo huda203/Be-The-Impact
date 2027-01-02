@@ -16,15 +16,11 @@ enum TimeFormatting {
     }
 
     /// "18:20", "0:00", or "1:05:00" past an hour.
+    /// Uses the user's locale, so Arabic shows "١٨:٢٠" (or Western digits if they chose those).
     static func clock(_ interval: TimeInterval) -> String {
         let total = displaySeconds(interval)
-        let hours = total / 3600
-        let minutes = (total % 3600) / 60
-        let seconds = total % 60
-        if hours > 0 {
-            return String(format: "%d:%02d:%02d", hours, minutes, seconds)
-        }
-        return String(format: "%d:%02d", minutes, seconds)
+        let pattern: Duration.TimeFormatStyle.Pattern = total >= 3600 ? .hourMinuteSecond : .minuteSecond
+        return Duration.seconds(total).formatted(.time(pattern: pattern))
     }
 
     /// "1h 55 min", "45 min" — the style on the setup screen.
@@ -33,9 +29,9 @@ enum TimeFormatting {
         let hours = totalMinutes / 60
         let minutes = totalMinutes % 60
         switch (hours, minutes) {
-        case (0, _): return "\(minutes) min"
-        case (_, 0): return "\(hours)h"
-        default:     return "\(hours)h \(minutes) min"
+        case (0, _): return String(localized: "\(minutes) min")
+        case (_, 0): return String(localized: "\(hours)h")
+        default:     return String(localized: "\(hours)h \(minutes) min")
         }
     }
 
@@ -44,7 +40,9 @@ enum TimeFormatting {
         let total = displaySeconds(interval)
         let minutes = total / 60
         let seconds = total % 60
-        return seconds == 0 ? "\(minutes) min" : "\(minutes) min \(seconds) s"
+        return seconds == 0
+            ? String(localized: "\(minutes) min")
+            : String(localized: "\(minutes) min \(seconds) s")
     }
 
     /// "18 minutes, 20 seconds" — what VoiceOver reads instead of "18:20".

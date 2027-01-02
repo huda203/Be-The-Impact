@@ -97,7 +97,7 @@ struct PomodoroSessionView: View {
             case .focus: return nil
             }
         }
-        // A soft tick on each of the last 5 seconds before a break or the end of the session.
+        // Classic only: a soft tick on each of the last 5 seconds of a focus round or a break.
         // Only when the number goes down by exactly one while the app is open, so coming
         // back from the background never plays a burst of ticks. Follows the silent switch.
         .onChange(of: countdownSecond) { old, new in
@@ -136,11 +136,10 @@ struct PomodoroSessionView: View {
 
     // MARK: Parts
 
-    /// The whole seconds left in a focus round that ends by itself (into a break, or the
-    /// completion screen after the last round). nil otherwise: breaks don't tick, and
-    /// Flexible focus counts up with no end.
+    /// The whole seconds left in a Classic focus round or a Classic break.
+    /// nil for Flexible: its focus counts up with no end, and its breaks stay silent.
     private var countdownSecond: Int? {
-        guard !viewModel.isOnBreak, viewModel.isActive, !viewModel.isCountingUp else { return nil }
+        guard viewModel.isActive, !viewModel.isOpenEnded, !viewModel.isCountingUp else { return nil }
         return Int(viewModel.displayTime.rounded(.up))
     }
 

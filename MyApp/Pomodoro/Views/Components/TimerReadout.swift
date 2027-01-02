@@ -14,7 +14,7 @@ import SwiftUI
 struct TimerReadout: View {
     let time: TimeInterval
     /// Added after the spoken time, e.g. "left" or "left in your break".
-    var spokenSuffix: String = "left"
+    var spokenSuffix: String = String(localized: "left")
     /// Flexible focus counts up. Rounded down so it shows whole seconds passed
     /// (0:00, 0:01…); countdowns are left to TimeFormatting, which rounds up.
     var countsUp = false
@@ -29,9 +29,10 @@ struct TimerReadout: View {
         ZStack {
             // The widest text this timer can show, invisible: it sets a fixed width,
             // so "4:58", "25:00" and "––:––" all take the same space.
-            Text(shown >= 3600 ? "0:00:00" : "00:00")
+            // Formatted like the timer, so it's as wide in every language's digits.
+            Text(verbatim: TimeFormatting.clock(shown >= 3600 ? 3600 : 600))
                 .hidden()
-            Text(isHidden ? "––:––" : TimeFormatting.clock(shown))
+            Text(verbatim: isHidden ? "––:––" : TimeFormatting.clock(shown))
                 .foregroundStyle(isHidden ? Color.secondary : Color.appInk)
         }
         .font(.system(size: size, weight: .bold, design: .rounded))

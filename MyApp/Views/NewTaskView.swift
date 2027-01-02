@@ -147,7 +147,7 @@ struct NewTaskView: View {
         .navigationBarBackButtonHidden()
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button("Back", systemImage: "chevron.left") { dismiss() }
+                Button("Back", systemImage: "chevron.backward") { dismiss() }
             }
         }
         // Swiping away from the chosen card clears the choice
