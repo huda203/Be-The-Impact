@@ -40,7 +40,7 @@ struct TaskRowCard: View {
             .frame(maxWidth: .infinity)
 
             // 3) السهم
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.forward")
                 .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(Color(Color.appAccent))
         }

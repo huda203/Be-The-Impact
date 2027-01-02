@@ -160,40 +160,40 @@ struct BreakActivity {
 
     /// One jack is about 1.4 seconds.
     static let jumpingJacks = BreakActivity(
-        name: "Jumping jacks",
-        tip: "Jump, arms up, then back. Keep it easy.",
+        name: String(localized: "Jumping jacks"),
+        tip: String(localized: "Jump, arms up, then back. Keep it easy."),
         keyframes: [(Pose.standing, 0.35), (Pose.armsOut, 0.35), (Pose.jump, 0.35), (Pose.armsOut, 0.35)],
         stillPose: 2
     )
 
     /// One slow loop is 6 seconds: breathe in, arms out, reach up, hold and breathe out.
     static let reachUpTall = BreakActivity(
-        name: "Reach up tall",
-        tip: "Stretch your arms up and breathe in slowly.",
+        name: String(localized: "Reach up tall"),
+        tip: String(localized: "Stretch your arms up and breathe in slowly."),
         keyframes: [(Pose.standing, 1.5), (Pose.armsOut, 1.5), (Pose.reachUp, 1.5), (Pose.reachUp, 1.5)],
         stillPose: 2
     )
 
     /// 4 seconds: go down slowly, hold, come up, pause.
     static let squats = BreakActivity(
-        name: "Squats",
-        tip: "Sit back like there's a chair, then stand up.",
+        name: String(localized: "Squats"),
+        tip: String(localized: "Sit back like there's a chair, then stand up."),
         keyframes: [(Pose.standing, 1.2), (Pose.squat, 0.8), (Pose.squat, 1.2), (Pose.standing, 0.8)],
         stillPose: 1
     )
 
     /// One step every half second.
     static let walking = BreakActivity(
-        name: "Walk in place",
-        tip: "Lift your feet and swing your arms gently.",
+        name: String(localized: "Walk in place"),
+        tip: String(localized: "Lift your feet and swing your arms gently."),
         keyframes: [(Pose.walkLeft, 0.5), (Pose.standing, 0.5), (Pose.walkRight, 0.5), (Pose.standing, 0.5)],
         stillPose: 0
     )
 
     /// Quicker steps, higher knees.
     static let jogging = BreakActivity(
-        name: "Jog in place",
-        tip: "Light, quick steps. Keep it easy.",
+        name: String(localized: "Jog in place"),
+        tip: String(localized: "Light, quick steps. Keep it easy."),
         keyframes: [(Pose.jogLeft, 0.22), (Pose.jogDown, 0.22), (Pose.jogRight, 0.22), (Pose.jogDown, 0.22)],
         stillPose: 0
     )
@@ -296,7 +296,7 @@ struct StickFigureView: View {
         }
         .aspectRatio(200 / 252, contentMode: .fit)
         .accessibilityElement()
-        .accessibilityLabel("Stick figure doing \(activity.name.lowercased())")
+        .accessibilityLabel("Stick figure doing \(activity.name.localizedLowercase)")
     }
 }
 

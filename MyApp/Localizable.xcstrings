@@ -28,6 +28,22 @@
         }
       }
     },
+    "%lld min %lld s" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$lld دقيقة %2$lld ث"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld min %2$lld s"
+          }
+        }
+      }
+    },
     "%lld minutes of focus, then a %lld minute break" : {
       "localizations" : {
         "ar" : {
@@ -81,11 +97,31 @@
       },
       "shouldTranslate" : false
     },
-    "00:00" : {
-      "shouldTranslate" : false
+    "%lldh" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld س"
+          }
+        }
+      }
     },
-    "0:00:00" : {
-      "shouldTranslate" : false
+    "%lldh %lld min" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$lld س %2$lld دقيقة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lldh %2$lld min"
+          }
+        }
+      }
     },
     "1 min for every 5 min of focus." : {
       "extractionState" : "stale",
@@ -186,6 +222,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "رجوع"
+          }
+        }
+      }
+    },
+    "Back to focus" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "العودة إلى التركيز"
           }
         }
       }
@@ -828,6 +874,36 @@
         }
       }
     },
+    "Jog in place" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الهرولة في المكان"
+          }
+        }
+      }
+    },
+    "Jump, arms up, then back. Keep it easy." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اقفز وارفع ذراعيك، ثم عُد. بهدوء ودون إجهاد."
+          }
+        }
+      }
+    },
+    "Jumping jacks" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "القفز مع فتح الذراعين"
+          }
+        }
+      }
+    },
     "Keep going" : {
       "localizations" : {
         "ar" : {
@@ -838,12 +914,52 @@
         }
       }
     },
+    "left" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "متبقية"
+          }
+        }
+      }
+    },
+    "left in your break" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "متبقية من استراحتك"
+          }
+        }
+      }
+    },
     "Let's finish this" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "لنُكمل هذا"
+          }
+        }
+      }
+    },
+    "Lift your feet and swing your arms gently." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ارفع قدميك وحرّك ذراعيك بلطف."
+          }
+        }
+      }
+    },
+    "Light, quick steps. Keep it easy." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "خطوات خفيفة وسريعة، بهدوء ودون إجهاد."
           }
         }
       }
@@ -1129,6 +1245,16 @@
         }
       }
     },
+    "Reach up tall" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "التمدد للأعلى"
+          }
+        }
+      }
+    },
     "Read one section" : {
       "localizations" : {
         "ar" : {
@@ -1227,6 +1353,16 @@
         }
       }
     },
+    "Sit back like there's a chair, then stand up." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "انزل للخلف كأنك تجلس على كرسي، ثم قف."
+          }
+        }
+      }
+    },
     "Small steps make starting easier." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1275,6 +1411,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "قسّم مهمتك إلى خطوات صغيرة"
+          }
+        }
+      }
+    },
+    "Squats" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "القرفصاء"
           }
         }
       }
@@ -1414,6 +1560,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "توقف عندما يقل تركيزك."
+          }
+        }
+      }
+    },
+    "Stretch your arms up and breathe in slowly." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "مدّ ذراعيك للأعلى وتنفّس ببطء."
           }
         }
       }
@@ -1601,6 +1757,16 @@
         }
       }
     },
+    "Walk in place" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "المشي في المكان"
+          }
+        }
+      }
+    },
     "Wash the dishes" : {
       "localizations" : {
         "ar" : {
@@ -1761,6 +1927,7 @@
       }
     },
     "You focused on %@ for %@, over %lld %@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1772,6 +1939,96 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "You focused on %1$@ for %2$@, over %3$lld %4$@."
+          }
+        }
+      }
+    },
+    "You focused on %@ for %@, over %lld rounds." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ركّزت على %1$@ لمدة %2$@، خلال %#@rounds@."
+          },
+          "substitutions" : {
+            "rounds" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg جولات"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg جولة"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "جولة واحدة"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg جولة"
+                    }
+                  },
+                  "two" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "جولتين"
+                    }
+                  },
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg جولة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "You focused on %1$@ for %2$@, over %#@rounds@."
+          },
+          "substitutions" : {
+            "rounds" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg round"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg rounds"
+                    }
+                  },
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg rounds"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

@@ -71,7 +71,7 @@ struct BreakView: View {
                 .id(activity.name)
                 .transition(.opacity)
 
-            TimerReadout(time: remaining, spokenSuffix: "left in your break")
+            TimerReadout(time: remaining, spokenSuffix: String(localized: "left in your break"))
                 .padding(.top, 16)
 
             Text(activity.tip)
@@ -85,9 +85,9 @@ struct BreakView: View {
             // Outlined like the design while resting; switches to the main
             // button when the break is over, so the next step is obvious.
             if isOver {
-                PrimaryButton(title: "Back to focus", action: onBackToFocus)
+                PrimaryButton(title: String(localized: "Back to focus"), action: onBackToFocus)
             } else {
-                SecondaryButton(title: "Back to focus", action: onBackToFocus)
+                SecondaryButton(title: String(localized: "Back to focus"), action: onBackToFocus)
                     .accessibilityHint("Ends your break early")
 
                 Button("Show another activity", action: onShowAnotherActivity)

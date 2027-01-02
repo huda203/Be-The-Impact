@@ -147,7 +147,7 @@ struct FlexibleSetupView: View {
                     Spacer(minLength: 8)
                     Text(nudgeText)
                         .font(.headline)
-                    Image(systemName: "chevron.right")
+                    Image(systemName: "chevron.forward")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color.appGray)
                         .accessibilityHidden(true)
