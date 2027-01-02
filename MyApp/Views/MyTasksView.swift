@@ -120,7 +120,7 @@ struct MyTasksView: View {
     }
 
     // الحالة الفاضية
-    func emptyView(icon: String, title: String, message: String) -> some View {
+    func emptyView(icon: String, title: LocalizedStringKey, message: LocalizedStringKey) -> some View {
         VStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 40))

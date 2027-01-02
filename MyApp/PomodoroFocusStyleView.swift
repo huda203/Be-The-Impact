@@ -108,8 +108,7 @@ struct FocusStyleView: View {
 
     // Next button
     private var nextButton: some View {
-        PrimaryButton(title: "Next") {
-            onNext(initialTaskName, selected)
+        PrimaryButton(title: String(localized: "Next")) {            onNext(initialTaskName, selected)
         }
     }
 }
@@ -129,11 +128,11 @@ struct FocusStyleCard: View {
                 iconTile
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(style.title)
+                    Text(LocalizedStringKey(style.title))
                         .font(.title3.bold())
                         .foregroundStyle(FocusScreenColors.ink)
 
-                    Text(style.detail)
+                    Text(LocalizedStringKey(style.detail))
                         .font(.subheadline)
                         .foregroundStyle(FocusScreenColors.lavenderGrey)
                         .multilineTextAlignment(.leading)

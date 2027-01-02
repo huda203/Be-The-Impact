@@ -2,9 +2,9 @@
 //  PomodoroSetupView.swift
 //  Pomodoro feature
 //
-//  "How long can you focus?": the Classic Pomodoro setup screen.
-//  The style picker opens it with the TaskItem (FlexibleSetupView for Flexible tasks).
-//  The task's name (read-only), a carousel of duration cards, a rounds stepper, "Start focusing".
+//  The Classic Pomodoro setup screen: the task's name as the title, "How long do you want
+//  to focus?", a carousel of duration cards, a rounds stepper, "Start focusing" and
+//  "Save for later". FlexibleSetupView is the Flexible version.
 //  The session opens full screen, so the focus screen has ✕ instead of a back button.
 //
 
@@ -14,7 +14,7 @@ import SwiftData
 struct PomodoroSetupView: View {
     @State private var viewModel: PomodoroSetupViewModel
     @State private var activeSession: PomodoroSessionViewModel?
-    /// The task is saved when the session starts (not on the style screen).
+    /// The task is saved when the session starts or is saved for later.
     @Environment(\.modelContext) private var modelContext
     /// Passed into the session, so ✕ and Done can go back to New task.
     @Environment(\.backToHome) private var backToHome
@@ -23,12 +23,10 @@ struct PomodoroSetupView: View {
     @ScaledMetric(relativeTo: .body) private var cardWidth: CGFloat = 220
     @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 300
 
-    /// Vertical gaps. Top 8 and title → name 24 are shared by every screen from New task
-    /// to the setups, so titles line up. The middle spaces stretch to fill the page;
+    /// Vertical gaps. The middle spaces stretch to fill the page;
     /// `minimum` is the smallest they get before the screen scrolls instead.
     private enum Gap {
         static let top: CGFloat = 8
-        static let titleToTask: CGFloat = 24
         static let cardsToDots: CGFloat = 12
         static let minimum: CGFloat = 24
     }
@@ -46,15 +44,22 @@ struct PomodoroSetupView: View {
         }
         // Inside a tab, 12 above the tab bar. That lines it up with the session's buttons, which sit
         // 60 above the screen bottom because the session covers the tab bar.
+        // "Save for later" is a plain text button under the main one (Apple's HIG: one prominent
+        // action per view; the second choice gets a quieter style, like "Set Up Later").
         .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: "Start focusing") {
-                activeSession = viewModel.startSession(saveIn: modelContext)
+            VStack(spacing: 4) {
+                PrimaryButton(title: String(localized: "Start focusing")) {                    activeSession = viewModel.startSession(saveIn: modelContext)
+                }
+                .opacity(viewModel.canStart ? 1 : 0.4)
+                SaveForLaterButton {
+                    viewModel.saveForLater(in: modelContext)
+                    backToHome()
+                }
             }
             .disabled(!viewModel.canStart)
-            .opacity(viewModel.canStart ? 1 : 0.4)
             .padding(.horizontal)
             .padding(.top, 8)
-            .padding(.bottom, 12)
+            .padding(.bottom, 4)
             .background(Color.appBackground)
         }
         .background(Color.appBackground)
@@ -72,8 +77,6 @@ struct PomodoroSetupView: View {
     private func content(spreadOut: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            taskTitle
-                .padding(.top, Gap.titleToTask)
 
             middleSpace(spreadOut)
             presetCarousel
@@ -103,19 +106,9 @@ struct PomodoroSetupView: View {
         }
     }
 
+    /// The task's name is the title (what they're starting), the question is the subtitle.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("How long can you focus?")
-                .font(.title2.bold())
-                .foregroundStyle(Color.appInk)
-                .accessibilityAddTraits(.isHeader)
-        }
-    }
-
-    /// The task's name, typed on New task. Shown here so the user knows what they're starting.
-    private var taskTitle: some View {
-        TaskNameRow(title: viewModel.taskTitle)
-    }
+        SetupHeader(taskTitle: viewModel.taskTitle, subtitle: String(localized: "How long do you want to focus?"))    }
 
     /// Swipe or tap a card to pick it; the centered card is the selected one.
     private var presetCarousel: some View {
@@ -177,6 +170,49 @@ struct PomodoroSetupView: View {
     }
 }
 
+// MARK: - Shared with FlexibleSetupView
+
+/// The top of both setup screens: the task's name, big, then a gray line under it.
+struct SetupHeader: View {
+    let taskTitle: String
+    let subtitle: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(taskTitle)
+                .font(.title.bold())
+                .foregroundStyle(Color.appInk)
+                .lineLimit(2)
+                .accessibilityAddTraits(.isHeader)
+            Text(subtitle)
+                .font(.body)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// "Save for later": looks like text, but its tap area is the full width and 44 pt tall.
+/// A success haptic confirms it, since the screen closes right after.
+struct SaveForLaterButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            action()
+        } label: {
+            Text("Save for later")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.appInk)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Adds the task to My Tasks without starting")
+    }
+}
+
 // MARK: - Pieces used only on this screen
 
 /// One card in the carousel: hourglass, "25 min", "focus, then a 5 min break".
@@ -199,7 +235,6 @@ private struct DurationPresetCard: View {
                 Text("focus, then a \(preset.breakMinutes) min break")
                     .font(.footnote)
                     .multilineTextAlignment(.center)
-                    .opacity(0.8)
             }
             // Fill the card's fixed size (set by the carousel) and center the content.
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -230,7 +265,7 @@ private struct RoundsStepper: View {
                         .font(.headline)
                     Text(totalText)
                         .font(.footnote)
-                        .foregroundStyle(Color.appGray)
+                        .foregroundStyle(.secondary)   // system gray that passes the contrast check
                 }
 
                 Spacer(minLength: 8)

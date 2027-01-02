@@ -128,7 +128,7 @@ final class PomodoroSessionViewModel: Identifiable {
     /// "Focus · round 2 of 4". Empty for Flexible, whose design has no round line.
     var focusSubtitle: String {
         guard case .focus(let round) = phase, let totalRounds else { return "" }
-        return "Focus · round \(round) of \(totalRounds)"
+        return String(localized: "Focus · round \(round) of \(totalRounds)")
     }
 
     /// The round shown by the round indicator (the finished one during a break).

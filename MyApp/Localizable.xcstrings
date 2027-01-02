@@ -1,0 +1,1811 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+      "shouldTranslate" : false
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "%lld" : {
+      "shouldTranslate" : false
+    },
+    "%lld min" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld دقيقة"
+          }
+        }
+      }
+    },
+    "%lld minutes of focus, then a %lld minute break" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld دقيقة تركيز، ثم استراحة %2$lld دقيقة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld minutes of focus, then a %2$lld minute break"
+          }
+        }
+      }
+    },
+    "%lld rounds · %lld min focus · %lld min break" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld جولات · %2$lld دقيقة تركيز · %3$lld دقيقة استراحة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld rounds · %2$lld min focus · %3$lld min break"
+          }
+        }
+      }
+    },
+    "%lld steps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld خطوات"
+          }
+        }
+      }
+    },
+    "%lld, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld, %2$@"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "00:00" : {
+      "shouldTranslate" : false
+    },
+    "0:00:00" : {
+      "shouldTranslate" : false
+    },
+    "1 min for every 5 min of focus." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دقيقة لكل ٥ دقائق تركيز."
+          }
+        }
+      }
+    },
+    "3-Day streak" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "٣ أيام متتالية"
+          }
+        }
+      }
+    },
+    "about %@ in total" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حوالي %@ إجمالًا"
+          }
+        }
+      }
+    },
+    "Add a task" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف مهمة"
+          }
+        }
+      }
+    },
+    "Add soap and start it" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع المنظف وشغّلها"
+          }
+        }
+      }
+    },
+    "Adds the task to My Tasks without starting" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف المهمة إلى مهامي دون أن تبدأ"
+          }
+        }
+      }
+    },
+    "After 4 rounds, take a longer break" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد ٤ جولات، خذ استراحة أطول"
+          }
+        }
+      }
+    },
+    "ALREADY SAVED" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محفوظة مسبقًا"
+          }
+        }
+      }
+    },
+    "Are you sure you want to stop this session?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل أنت متأكد أنك تريد إيقاف هذه الجلسة؟"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رجوع"
+          }
+        }
+      }
+    },
+    "Badges" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الشارات"
+          }
+        }
+      }
+    },
+    "Break" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاستراحة"
+          }
+        }
+      }
+    },
+    "Break earned: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استراحة مستحقة: %@"
+          }
+        }
+      }
+    },
+    "Break it down" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قسّمها"
+          }
+        }
+      }
+    },
+    "Break-down tasks" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقسيم المهام"
+          }
+        }
+      }
+    },
+    "Break's over. Start when you're ready." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتهت الاستراحة. ابدأ عندما تكون جاهزًا."
+          }
+        }
+      }
+    },
+    "Breaking “%@” into small steps…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تقسيم «%@» إلى خطوات صغيرة…"
+          }
+        }
+      }
+    },
+    "Breaking down" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقسيم المهام"
+          }
+        }
+      }
+    },
+    "Breaking tasks into steps needs Apple Intelligence. Turn it on in Settings, or try on an iPhone that supports it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقسيم المهام إلى خطوات يحتاج Apple Intelligence. فعّله من الإعدادات، أو جرّب على iPhone يدعمه."
+          }
+        }
+      }
+    },
+    "Brush your teeth" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نظّف أسنانك"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        }
+      }
+    },
+    "Check off each step as you finish it" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "علّم كل خطوة عند إنهائها"
+          }
+        }
+      }
+    },
+    "Check your answers" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "راجع إجاباتك"
+          }
+        }
+      }
+    },
+    "Clean my room" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نظّف غرفتي"
+          }
+        }
+      }
+    },
+    "Clean the kitchen" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نظّف المطبخ"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق"
+          }
+        }
+      }
+    },
+    "Collect the dirty clothes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجمع الملابس المتسخة"
+          }
+        }
+      }
+    },
+    "Collect the trash" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجمع النفايات"
+          }
+        }
+      }
+    },
+    "Continue %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متابعة %@"
+          }
+        }
+      }
+    },
+    "Continue from %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تابع من %@"
+          }
+        }
+      }
+    },
+    "Continue this session?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متابعة هذه الجلسة؟"
+          }
+        }
+      }
+    },
+    "Continue with %@ left" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تابع والمتبقي %@"
+          }
+        }
+      }
+    },
+    "Couldn't break this task into steps. Try again, or give it a clearer name." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تقسيم هذه المهمة إلى خطوات. حاول مرة أخرى، أو اكتب اسمًا أوضح."
+          }
+        }
+      }
+    },
+    "Created" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تاريخ الإنشاء"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف"
+          }
+        }
+      }
+    },
+    "Delete task?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف المهمة؟"
+          }
+        }
+      }
+    },
+    "Dismisses this message" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُغلق هذه الرسالة"
+          }
+        }
+      }
+    },
+    "Distraction" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مُشتِّت"
+          }
+        }
+      }
+    },
+    "Distractions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشتتات"
+          }
+        }
+      }
+    },
+    "Do the laundry" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اغسل الملابس"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم"
+          }
+        }
+      }
+    },
+    "Early bird" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المبكّر"
+          }
+        }
+      }
+    },
+    "Eat breakfast" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تناول الفطور"
+          }
+        }
+      }
+    },
+    "Ends the session and shows how long you focused" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ينهي الجلسة ويعرض مدة تركيزك"
+          }
+        }
+      }
+    },
+    "Ends your break early" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ينهي استراحتك مبكرًا"
+          }
+        }
+      }
+    },
+    "Fill your water bottle" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "املأ قارورة الماء"
+          }
+        }
+      }
+    },
+    "First step" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخطوة الأولى"
+          }
+        }
+      }
+    },
+    "Flexible" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مرن"
+          }
+        }
+      }
+    },
+    "Flexible Pomodoro" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بومودورو مرن"
+          }
+        }
+      }
+    },
+    "Flexible· Round %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مرن · الجولة %lld"
+          }
+        }
+      }
+    },
+    "Focus" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التركيز"
+          }
+        }
+      }
+    },
+    "Focus · round %lld of %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تركيز · الجولة %1$lld من %2$lld"
+          }
+        }
+      }
+    },
+    "Focus as long as it flows, then stop and earn a break." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ركّز ما دام التركيز مستمرًا، ثم توقف واحصل على استراحة."
+          }
+        }
+      }
+    },
+    "Focus for 3h" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ركّز ٣ ساعات"
+          }
+        }
+      }
+    },
+    "Focus for 25 minutes" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ركّز ٢٥ دقيقة"
+          }
+        }
+      }
+    },
+    "focus, then a %lld min break" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تركيز، ثم استراحة %lld دقيقة"
+          }
+        }
+      }
+    },
+    "focused so far" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من التركيز حتى الآن"
+          }
+        }
+      }
+    },
+    "Fold and put them away" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اطوِها ورتّبها في مكانها"
+          }
+        }
+      }
+    },
+    "Get dressed" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البس ملابسك"
+          }
+        }
+      }
+    },
+    "Get out of bed" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انهض من السرير"
+          }
+        }
+      }
+    },
+    "Go to the gym" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اذهب إلى النادي"
+          }
+        }
+      }
+    },
+    "Great job!" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أحسنت!"
+          }
+        }
+      }
+    },
+    "Hang the clothes to dry" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انشر الملابس لتجف"
+          }
+        }
+      }
+    },
+    "Hide timer" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إخفاء المؤقت"
+          }
+        }
+      }
+    },
+    "Home" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرئيسية"
+          }
+        }
+      }
+    },
+    "How do you want to focus?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كيف تريد أن تركز؟"
+          }
+        }
+      }
+    },
+    "How it works" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كيف تعمل"
+          }
+        }
+      }
+    },
+    "HOW IT WORKS" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كيف تعمل"
+          }
+        }
+      }
+    },
+    "How long do you want to focus?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كم تريد أن تركز؟"
+          }
+        }
+      }
+    },
+    "I got distracted" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تشتّت انتباهي"
+          }
+        }
+      }
+    },
+    "Idea" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فكرة"
+          }
+        }
+      }
+    },
+    "It counts up from 0:00." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ العد من 0:00."
+          }
+        }
+      }
+    },
+    "Its steps and notes will be deleted too." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستُحذف خطواتها وملاحظاتها أيضًا."
+          }
+        }
+      }
+    },
+    "Keep going" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استمر"
+          }
+        }
+      }
+    },
+    "Let's finish this" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لنُكمل هذا"
+          }
+        }
+      }
+    },
+    "Make the bed" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رتّب السرير"
+          }
+        }
+      }
+    },
+    "Message" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رسالة"
+          }
+        }
+      }
+    },
+    "Mop the floor" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امسح الأرض بالماء"
+          }
+        }
+      }
+    },
+    "Morning routine" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الروتين الصباحي"
+          }
+        }
+      }
+    },
+    "My Tasks" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهامي"
+          }
+        }
+      }
+    },
+    "New task" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة جديدة"
+          }
+        }
+      }
+    },
+    "Next" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التالي"
+          }
+        }
+      }
+    },
+    "No distractions noted" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مشتتات مسجلة"
+          }
+        }
+      }
+    },
+    "No finished Pomodoro tasks" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مهام بومودورو منجزة"
+          }
+        }
+      }
+    },
+    "No finished tasks yet" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مهام منجزة بعد"
+          }
+        }
+      }
+    },
+    "No fixed end time." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد وقت انتهاء محدد."
+          }
+        }
+      }
+    },
+    "Not started" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تبدأ بعد"
+          }
+        }
+      }
+    },
+    "Nudge me after" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذكّرني بعد"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف"
+          }
+        }
+      }
+    },
+    "Open your notes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح ملاحظاتك"
+          }
+        }
+      }
+    },
+    "Pack your bag" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جهّز حقيبتك"
+          }
+        }
+      }
+    },
+    "Park it here and get back to focus." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دوّنه هنا وارجع للتركيز."
+          }
+        }
+      }
+    },
+    "Phone" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجوال"
+          }
+        }
+      }
+    },
+    "Pick up where you left off." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أكمل من حيث توقفت."
+          }
+        }
+      }
+    },
+    "Picks a different activity for this break" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يختار نشاطًا مختلفًا لهذه الاستراحة"
+          }
+        }
+      }
+    },
+    "Pomodoro" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بومودورو"
+          }
+        }
+      }
+    },
+    "Put clothes in the basket" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع الملابس في السلة"
+          }
+        }
+      }
+    },
+    "Put dishes in the sink" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع الصحون في المغسلة"
+          }
+        }
+      }
+    },
+    "Put food back in the fridge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرجع الطعام إلى الثلاجة"
+          }
+        }
+      }
+    },
+    "Put on your gym clothes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البس ملابس الرياضة"
+          }
+        }
+      }
+    },
+    "Put one load in the washer" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع دفعة واحدة في الغسالة"
+          }
+        }
+      }
+    },
+    "Put things back in their place" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرجع الأغراض إلى مكانها"
+          }
+        }
+      }
+    },
+    "Put your phone away" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع جوالك بعيدًا"
+          }
+        }
+      }
+    },
+    "Read one section" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اقرأ جزءًا واحدًا"
+          }
+        }
+      }
+    },
+    "Rounds" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجولات"
+          }
+        }
+      }
+    },
+    "Save for later" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احفظها لوقت لاحق"
+          }
+        }
+      }
+    },
+    "SAVED FOR LATER" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محفوظة لوقت لاحق"
+          }
+        }
+      }
+    },
+    "Session %lld of %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجلسة %1$lld من %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Session %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Set rounds of focus with short breaks in between." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جولات تركيز محددة بينها استراحات قصيرة."
+          }
+        }
+      }
+    },
+    "Short sprints make big tasks feel lighter." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجولات القصيرة تجعل المهام الكبيرة أخف."
+          }
+        }
+      }
+    },
+    "Show another activity" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اعرض نشاطًا آخر"
+          }
+        }
+      }
+    },
+    "Show timer" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار المؤقت"
+          }
+        }
+      }
+    },
+    "Small steps make starting easier." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخطوات الصغيرة تجعل البداية أسهل."
+          }
+        }
+      }
+    },
+    "Snack" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وجبة خفيفة"
+          }
+        }
+      }
+    },
+    "Solve a few practice questions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حلّ بعض أسئلة التدريب"
+          }
+        }
+      }
+    },
+    "Sort light and dark clothes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افصل الملابس الفاتحة عن الداكنة"
+          }
+        }
+      }
+    },
+    "Split your task into small steps" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قسّم مهمتك إلى خطوات صغيرة"
+          }
+        }
+      }
+    },
+    "Start focusing" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ التركيز"
+          }
+        }
+      }
+    },
+    "Start round %lld over" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعد الجولة %lld من البداية"
+          }
+        }
+      }
+    },
+    "Start the timer." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شغّل المؤقت."
+          }
+        }
+      }
+    },
+    "Start this round over" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعد هذه الجولة من البداية"
+          }
+        }
+      }
+    },
+    "Start with a warm-up" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ بالإحماء"
+          }
+        }
+      }
+    },
+    "Start with the easiest one" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ بالأسهل"
+          }
+        }
+      }
+    },
+    "Start with this" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ بهذه"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخطوة %1$lld من %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Steps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخطوات"
+          }
+        }
+      }
+    },
+    "Stick figure doing %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شخصية مرسومة تمارس %@"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف"
+          }
+        }
+      }
+    },
+    "Stop session" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف الجلسة"
+          }
+        }
+      }
+    },
+    "Stop when your focus fades." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توقف عندما يقل تركيزك."
+          }
+        }
+      }
+    },
+    "Study for a test" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذاكر للاختبار"
+          }
+        }
+      }
+    },
+    "Style" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النوع"
+          }
+        }
+      }
+    },
+    "Sweep the floor" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكنس الأرض"
+          }
+        }
+      }
+    },
+    "Take a 5-minute break" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خذ استراحة ٥ دقائق"
+          }
+        }
+      }
+    },
+    "Take a break. You earned it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خذ استراحة، تستحقها."
+          }
+        }
+      }
+    },
+    "Take my break" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خذ استراحتي"
+          }
+        }
+      }
+    },
+    "Take out the trash" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أخرج النفايات"
+          }
+        }
+      }
+    },
+    "Take the break you earned." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خذ الاستراحة التي استحققتها."
+          }
+        }
+      }
+    },
+    "Task master" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيد المهام"
+          }
+        }
+      }
+    },
+    "Task: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهمة: %@"
+          }
+        }
+      }
+    },
+    "Tasks" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام"
+          }
+        }
+      }
+    },
+    "Tasks you finish will show up here." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستظهر هنا المهام التي تنجزها."
+          }
+        }
+      }
+    },
+    "Technique" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأسلوب"
+          }
+        }
+      }
+    },
+    "Text Sara back" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ردّ على رسالة سارة"
+          }
+        }
+      }
+    },
+    "Thinking..." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التفكير..."
+          }
+        }
+      }
+    },
+    "Timer hidden" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المؤقت مخفي"
+          }
+        }
+      }
+    },
+    "TRY THIS" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جرّب هذا"
+          }
+        }
+      }
+    },
+    "Uses %@ as the distraction" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم %@ كمُشتِّت"
+          }
+        }
+      }
+    },
+    "Wash the dishes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اغسل الصحون"
+          }
+        }
+      }
+    },
+    "Wash your face" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اغسل وجهك"
+          }
+        }
+      }
+    },
+    "Week star" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نجم الأسبوع"
+          }
+        }
+      }
+    },
+    "What do you want to do?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ماذا تريد أن تفعل؟"
+          }
+        }
+      }
+    },
+    "What do you want to start?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ماذا تريد أن تبدأ؟"
+          }
+        }
+      }
+    },
+    "What's pulling you away?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما الذي يشتتك؟"
+          }
+        }
+      }
+    },
+    "Wipe the counters" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امسح أسطح المطبخ"
+          }
+        }
+      }
+    },
+    "Wipe the surfaces" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امسح الأسطح"
+          }
+        }
+      }
+    },
+    "Works best with daily tasks" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأنسب للمهام اليومية"
+          }
+        }
+      }
+    },
+    "Works best with study tasks" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأنسب لمهام المذاكرة"
+          }
+        }
+      }
+    },
+    "Write down key points" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتب النقاط المهمة"
+          }
+        }
+      }
+    },
+    "Write it down for later. Your timer keeps running." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتبه لوقت لاحق. المؤقت مستمر."
+          }
+        }
+      }
+    },
+    "Write your task" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتب مهمتك"
+          }
+        }
+      }
+    },
+    "You did it!" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنجزتها!"
+          }
+        }
+      }
+    },
+    "You finished all %lld steps of %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنهيت جميع الخطوات الـ %1$lld لمهمة %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You finished all %1$lld steps of %2$@"
+          }
+        }
+      }
+    },
+    "You focused on %@ for %@, over %lld %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ركّزت على %1$@ لمدة %2$@، خلال %3$lld %4$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You focused on %1$@ for %2$@, over %3$lld %4$@."
+          }
+        }
+      }
+    },
+    "You stopped after %@ of focus in this round." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توقفت بعد %@ من التركيز في هذه الجولة."
+          }
+        }
+      }
+    },
+    "You stopped round %lld of %lld with %@ left." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توقفت في الجولة %1$lld من %2$lld وتبقّى %3$@."
+          }
+        }
+      }
+    },
+    "You'll see how long you focused. Your task stays on your list." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستظهر لك مدة تركيزك، وتبقى مهمتك في قائمتك."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.3"
+}
